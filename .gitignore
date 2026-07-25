@@ -1,0 +1,14 @@
+.image2-data/
+image2-api-html-clean-share-*/
+*.zip
+*.rar
+*.7z
+*.tar
+*.gz
+*.log
+node_modules/
+.env
+.env.*
+!.env.example
+Thumbs.db
+.DS_Store

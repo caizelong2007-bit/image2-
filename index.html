@@ -1,0 +1,3511 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Image2 本地调用台</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #070a0f;
+      --panel: #101620;
+      --panel-2: #151d2a;
+      --panel-3: #0c111a;
+      --ink: #eef4ff;
+      --muted: #8f9db2;
+      --line: #263244;
+      --accent: #22c55e;
+      --accent-2: #38bdf8;
+      --danger: #fb7185;
+      --warn: #fbbf24;
+      --shadow: 0 18px 60px rgba(0, 0, 0, 0.38);
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 14% 10%, rgba(34, 197, 94, 0.13), transparent 30%),
+        radial-gradient(circle at 86% 18%, rgba(56, 189, 248, 0.12), transparent 28%),
+        linear-gradient(180deg, #0b1018 0%, #070a0f 48%, #05070b 100%);
+    }
+
+    ::selection {
+      background: rgba(56, 189, 248, 0.3);
+    }
+
+    ::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #0a0f17;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #283447;
+      border-radius: 999px;
+    }
+
+    button,
+    input,
+    textarea,
+    select {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .app {
+      width: min(1500px, 100%);
+      margin: 0 auto;
+      padding: 18px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 14px;
+      padding: 4px 2px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(22px, 2.6vw, 32px);
+      line-height: 1.15;
+      letter-spacing: 0;
+    }
+
+    .subhead {
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex: 0 0 auto;
+      min-height: 34px;
+      padding: 7px 10px;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.1);
+      color: #86efac;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(340px, 400px) minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+
+    .service-card {
+      display: grid;
+      gap: 6px;
+      padding: 12px;
+      border: 1px solid rgba(56, 189, 248, 0.26);
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.11), rgba(34, 197, 94, 0.07));
+      color: #dbeafe;
+    }
+
+    .service-card strong {
+      font-size: 13px;
+    }
+
+    .service-card code {
+      color: #7dd3fc;
+      overflow-wrap: anywhere;
+      font-size: 12px;
+    }
+
+    .controls {
+      position: sticky;
+      top: 18px;
+      max-height: calc(100vh - 36px);
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      overflow: hidden;
+    }
+
+    .controls-body {
+      min-height: 0;
+      overflow: auto;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 14px 0;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.2;
+    }
+
+    .section {
+      padding: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section:last-child {
+      border-bottom: 0;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    label,
+    .label {
+      color: #cbd5e1;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    input,
+    textarea,
+    select {
+      width: 100%;
+      border: 1px solid #2b3748;
+      border-radius: 7px;
+      background: #090e16;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    input,
+    select {
+      min-height: 42px;
+      padding: 9px 10px;
+    }
+
+    textarea {
+      min-height: 138px;
+      resize: vertical;
+      padding: 11px 12px;
+      line-height: 1.55;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      border-color: var(--accent-2);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
+    }
+
+    input[type="range"] {
+      min-height: 28px;
+      padding: 0;
+      accent-color: var(--accent);
+    }
+
+    input[type="file"] {
+      padding: 8px;
+      min-height: 44px;
+    }
+
+    input[type="file"]::file-selector-button {
+      margin-right: 10px;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      background: #111827;
+      color: #dbeafe;
+      padding: 7px 10px;
+      font-weight: 800;
+    }
+
+    select option {
+      background: #0b111a;
+      color: var(--ink);
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      padding: 5px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel-2);
+    }
+
+    .advanced-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .reference-grid {
+      display: grid;
+      gap: 8px;
+    }
+
+    .reference-slot {
+      display: grid;
+      gap: 6px;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(5, 7, 11, 0.35);
+      transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .reference-slot.drag-over {
+      border-color: var(--accent-2);
+      background: rgba(56, 189, 248, 0.12);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16), inset 0 0 0 1px rgba(34, 197, 94, 0.18);
+    }
+
+    .reference-slot input[type="file"] {
+      border-style: dashed;
+      cursor: copy;
+    }
+
+    .reference-slot label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: #dbeafe;
+    }
+
+    .reference-slot label span {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .reference-preview {
+      display: grid;
+      grid-template-columns: 76px minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: center;
+      min-height: 78px;
+      padding: 8px;
+      border: 1px solid #263244;
+      border-radius: 7px;
+      background: rgba(2, 6, 12, 0.38);
+    }
+
+    .reference-preview img {
+      width: 76px;
+      height: 60px;
+      border-radius: 6px;
+      object-fit: cover;
+      background: #05070b;
+      border: 1px solid #263244;
+      cursor: zoom-in;
+    }
+
+    .reference-preview strong {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: #e5edf8;
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .reference-preview span {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .reference-slot:not(.has-preview) .reference-preview {
+      display: none;
+    }
+
+    .segmented button,
+    .chip-row button {
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: #a7b2c3;
+      min-height: 36px;
+      padding: 8px 10px;
+      font-weight: 700;
+    }
+
+    .segmented button[aria-pressed="true"],
+    .chip-row button[aria-pressed="true"] {
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.18), rgba(56, 189, 248, 0.1));
+      color: #dcfce7;
+      box-shadow: inset 0 0 0 1px rgba(34, 197, 94, 0.22), 0 8px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .chip-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      padding: 5px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel-2);
+    }
+
+    .mode-only {
+      display: none;
+    }
+
+    body[data-mode="edit"] .mode-edit {
+      display: block;
+    }
+
+    body[data-mode="generate"] .mode-generate {
+      display: block;
+    }
+
+    .inline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .checkline {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-height: 34px;
+      color: #a7b2c3;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .checkline input {
+      width: 16px;
+      min-height: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 10px;
+    }
+
+    .action-dock {
+      position: relative;
+      z-index: 20;
+      border-top: 1px solid rgba(56, 189, 248, 0.22);
+      border-bottom: 0;
+      background:
+        linear-gradient(180deg, rgba(16, 22, 32, 0.94), rgba(10, 15, 24, 0.98)),
+        var(--panel);
+      box-shadow: 0 -18px 34px rgba(0, 0, 0, 0.38);
+      backdrop-filter: blur(16px);
+    }
+
+    .primary,
+    .secondary,
+    .ghost,
+    .mini {
+      border: 1px solid transparent;
+      border-radius: 7px;
+      min-height: 42px;
+      padding: 10px 13px;
+      font-weight: 800;
+    }
+
+    .primary {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #04130a;
+      box-shadow: 0 12px 28px rgba(34, 197, 94, 0.22);
+    }
+
+    .primary:hover {
+      background: linear-gradient(135deg, #4ade80, #22c55e);
+    }
+
+    .primary:disabled,
+    .secondary:disabled,
+    .ghost:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    .secondary {
+      background: #0b111a;
+      border-color: #2b3748;
+      color: #dbeafe;
+    }
+
+    .ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--accent-2);
+      min-height: 34px;
+      padding: 7px 9px;
+    }
+
+    .mini {
+      min-height: 34px;
+      padding: 7px 10px;
+      border-color: #2b3748;
+      background: #0b111a;
+      color: #dbeafe;
+      font-size: 12px;
+    }
+
+    .status {
+      display: grid;
+      gap: 9px;
+      padding: 14px;
+      border-radius: var(--radius);
+      background: #0b111a;
+      border: 1px solid var(--line);
+    }
+
+    .status-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: #cbd5e1;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .meter {
+      height: 8px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #1e293b;
+    }
+
+    .meter > div {
+      width: 8%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.35s ease;
+    }
+
+    .result-panel {
+      min-height: calc(100vh - 82px);
+      display: grid;
+      grid-template-rows: auto minmax(420px, 1fr) auto;
+    }
+
+    .result-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(21, 29, 42, 0.78), rgba(16, 22, 32, 0.96));
+    }
+
+    .result-head h2 {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .canvas {
+      min-height: 500px;
+      padding: 16px;
+      display: grid;
+      align-content: center;
+      justify-items: center;
+      background:
+        linear-gradient(45deg, rgba(148, 163, 184, 0.07) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(148, 163, 184, 0.07) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(148, 163, 184, 0.07) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(148, 163, 184, 0.07) 75%),
+        radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.08), transparent 35%),
+        #080d14;
+      background-size: 24px 24px;
+      background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .empty {
+      width: min(580px, 100%);
+      min-height: 300px;
+      display: grid;
+      align-content: center;
+      justify-items: center;
+      gap: 14px;
+      padding: 32px;
+      border: 1px dashed #334155;
+      border-radius: var(--radius);
+      background: rgba(11, 17, 26, 0.82);
+      text-align: center;
+    }
+
+    .empty-mark {
+      width: 88px;
+      height: 88px;
+      border-radius: 8px;
+      background:
+        linear-gradient(135deg, rgba(34, 197, 94, 0.22), rgba(56, 189, 248, 0.16)),
+        linear-gradient(45deg, transparent 48%, rgba(34, 197, 94, 0.65) 48% 52%, transparent 52%);
+      border: 1px solid rgba(34, 197, 94, 0.32);
+    }
+
+    .empty strong {
+      font-size: 18px;
+    }
+
+    .images {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 12px;
+      align-items: start;
+    }
+
+    .history {
+      width: 100%;
+      display: grid;
+      gap: 14px;
+      align-self: start;
+    }
+
+    .run {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(13, 19, 29, 0.94);
+      overflow: hidden;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.24);
+    }
+
+    .run-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(21, 29, 42, 0.96), rgba(13, 19, 29, 0.96));
+    }
+
+    .run-title {
+      display: grid;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .run-title strong {
+      font-size: 14px;
+    }
+
+    .run-title span,
+    .run-meta {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .run-prompt {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      max-width: min(680px, 48vw);
+      padding: 6px 8px;
+      border: 1px solid #263244;
+      border-radius: 7px;
+      background: rgba(5, 7, 11, 0.55);
+    }
+
+    .run-prompt span {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: #cbd5e1;
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .run-prompt .mini {
+      min-height: 28px;
+      padding: 5px 8px;
+      flex: 0 0 auto;
+    }
+
+    .prompt-tools {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .prompt-tools .mini {
+      min-height: 30px;
+      padding: 5px 9px;
+      flex: 0 0 auto;
+    }
+
+    .run-grid {
+      padding: 12px;
+    }
+
+    figure {
+      position: relative;
+      margin: 0;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: #0b111a;
+      overflow: hidden;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+    }
+
+    figure.pending,
+    figure.error {
+      min-height: 320px;
+      display: grid;
+      grid-template-rows: minmax(240px, 1fr) auto;
+    }
+
+    .task-body {
+      min-height: 240px;
+      display: grid;
+      align-content: center;
+      justify-items: center;
+      gap: 12px;
+      padding: 22px;
+      background: #0b111a;
+      text-align: center;
+    }
+
+    .spinner {
+      width: 42px;
+      height: 42px;
+      border: 4px solid #1e293b;
+      border-top-color: var(--accent);
+      border-radius: 999px;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .task-title {
+      color: #dbeafe;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .task-subtitle {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
+
+    .task-error {
+      width: 46px;
+      height: 46px;
+      display: grid;
+      place-items: center;
+      border-radius: 999px;
+      background: rgba(251, 113, 133, 0.12);
+      color: var(--danger);
+      font-size: 26px;
+      font-weight: 900;
+    }
+
+    figure img {
+      width: 100%;
+      max-height: 66vh;
+      object-fit: contain;
+      display: block;
+      background: #070a0f;
+      cursor: zoom-in;
+    }
+
+    figure img[draggable="true"] {
+      cursor: grab;
+    }
+
+    figure img[draggable="true"]:active {
+      cursor: grabbing;
+    }
+
+    figcaption {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 11px;
+      color: #a7b2c3;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    figcaption > span:last-child {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: flex-end;
+    }
+
+    .details {
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .kv {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .stat {
+      padding: 11px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #0b111a;
+    }
+
+    .stat span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 4px;
+    }
+
+    .stat strong {
+      font-size: 14px;
+      word-break: break-word;
+    }
+
+    details {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #0b111a;
+      overflow: hidden;
+    }
+
+    summary {
+      cursor: pointer;
+      padding: 12px;
+      color: #dbeafe;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    pre {
+      margin: 0;
+      max-height: 280px;
+      overflow: auto;
+      padding: 12px;
+      background: #05070b;
+      color: #c7d2fe;
+      font-size: 12px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .message {
+      padding: 11px 12px;
+      border-radius: 7px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .message.error {
+      border: 1px solid rgba(251, 113, 133, 0.32);
+      background: rgba(251, 113, 133, 0.12);
+      color: var(--danger);
+    }
+
+    .message.warn {
+      border: 1px solid rgba(251, 191, 36, 0.32);
+      background: rgba(251, 191, 36, 0.12);
+      color: var(--warn);
+    }
+
+    .message.ok {
+      border: 1px solid rgba(34, 197, 94, 0.32);
+      background: rgba(34, 197, 94, 0.12);
+      color: #86efac;
+    }
+
+    .action-message {
+      margin-top: 10px;
+      max-height: 132px;
+      overflow: auto;
+    }
+
+    .viewer {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      background: rgba(2, 6, 12, 0.9);
+      backdrop-filter: blur(8px);
+    }
+
+    .viewer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px;
+      color: #fff;
+    }
+
+    .viewer-title {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .viewer-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 0 0 auto;
+    }
+
+    .viewer-actions .mini {
+      background: rgba(15, 23, 42, 0.96);
+    }
+
+    .viewer-close {
+      width: 38px;
+      height: 38px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.55);
+      color: #fff;
+      font-size: 22px;
+      line-height: 1;
+    }
+
+    .viewer-stage {
+      min-height: 0;
+      display: grid;
+      place-items: center;
+      padding: 12px 18px 24px;
+    }
+
+    .viewer-stage img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      border-radius: var(--radius);
+      background: #05070b;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.35);
+      cursor: zoom-out;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 980px) {
+      .app {
+        padding: 14px;
+      }
+
+      header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .controls {
+        position: static;
+        max-height: none;
+        display: block;
+        overflow: visible;
+      }
+
+      .controls-body {
+        overflow: visible;
+      }
+
+      .result-panel {
+        min-height: 640px;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .grid-2,
+      .kv {
+        grid-template-columns: 1fr;
+      }
+
+      .chip-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .actions {
+        grid-template-columns: 1fr;
+      }
+
+      .result-head,
+      .inline {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .run-head {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .run-prompt {
+        max-width: none;
+      }
+
+      .reference-preview {
+        grid-template-columns: 64px minmax(0, 1fr);
+      }
+
+      .reference-preview img {
+        width: 64px;
+        height: 52px;
+      }
+
+      .reference-preview .mini {
+        grid-column: 1 / -1;
+      }
+
+      .empty {
+        padding: 22px;
+      }
+    }
+  </style>
+</head>
+<body data-mode="generate">
+  <main class="app">
+    <header>
+      <div>
+        <h1>Image2 生成工作台</h1>
+        <p class="subhead">输入 API Key 和提示词，支持文生图、参考图编辑、批量并行生成。</p>
+      </div>
+      <span class="badge">固定中转站 / gpt-image-2</span>
+    </header>
+
+    <div class="layout">
+      <section class="panel controls" aria-label="控制面板">
+        <div class="panel-header">
+          <h2 class="panel-title">请求配置</h2>
+          <button class="ghost" id="resetBtn" type="button">重置</button>
+        </div>
+
+        <div class="controls-body">
+        <div class="section">
+          <input id="baseUrl" type="hidden" value="http://43.134.241.144:8317/v1">
+          <div class="service-card">
+            <strong>当前服务</strong>
+            <code id="endpointPreview">http://43.134.241.144:8317/v1</code>
+            <span class="hint">已内置 Base URL；分享时只需要让使用者填写自己的 sk Key。</span>
+          </div>
+
+          <div class="field hidden">
+            <span class="label">连接方式</span>
+            <div class="segmented" role="group" aria-label="连接方式">
+              <button id="transportProxy" type="button" aria-pressed="true" data-transport="proxy">本地代理</button>
+              <button id="transportDirect" type="button" aria-pressed="false" data-transport="direct">浏览器直连</button>
+            </div>
+            <div class="hint" id="transportHint">推荐：先运行本目录的 server.mjs，再访问 http://127.0.0.1:8765/。</div>
+          </div>
+
+          <div class="field">
+            <label for="apiKey">API Key</label>
+            <input id="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-...">
+          </div>
+
+          <div class="grid-2">
+            <label class="checkline">
+              <input id="rememberKey" type="checkbox">
+              记住 Key
+            </label>
+            <label class="checkline">
+              <input id="showKey" type="checkbox">
+              显示 Key
+            </label>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="field">
+            <span class="label">调用模式</span>
+            <div class="segmented" role="group" aria-label="调用模式">
+              <button id="modeGenerate" type="button" aria-pressed="true" data-mode="generate">文生图</button>
+              <button id="modeEdit" type="button" aria-pressed="false" data-mode="edit">参考图编辑</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="prompt-tools">
+              <label for="prompt">提示词</label>
+              <button class="mini" id="refinePromptBtn" type="button">GPT-5.5 整理</button>
+            </div>
+            <textarea id="prompt" spellcheck="true" placeholder="例如：一只戴墨镜的橘猫坐在海边吧台，电影画幅，细节丰富，光线自然"></textarea>
+            <div class="hint">点击结果图里的“继续修改”会把该图放到图1，并保留原提示词上下文。</div>
+          </div>
+
+          <div class="mode-only mode-edit">
+            <div class="field">
+              <span class="label">参考图</span>
+              <input id="images" class="hidden" type="file" accept="image/png,image/jpeg,image/webp" multiple>
+              <div class="reference-grid">
+                <div class="reference-slot">
+                  <label for="imageSlot1">图1 <span>主参考</span></label>
+                  <input id="imageSlot1" data-image-slot="1" type="file" accept="image/png,image/jpeg,image/webp">
+                  <div class="reference-preview" data-preview-for="imageSlot1"></div>
+                </div>
+                <div class="reference-slot">
+                  <label for="imageSlot2">图2 <span>可选</span></label>
+                  <input id="imageSlot2" data-image-slot="2" type="file" accept="image/png,image/jpeg,image/webp">
+                  <div class="reference-preview" data-preview-for="imageSlot2"></div>
+                </div>
+                <div class="reference-slot">
+                  <label for="imageSlot3">图3 <span>可选</span></label>
+                  <input id="imageSlot3" data-image-slot="3" type="file" accept="image/png,image/jpeg,image/webp">
+                  <div class="reference-preview" data-preview-for="imageSlot3"></div>
+                </div>
+                <div class="reference-slot">
+                  <label for="imageSlot4">图4 <span>可选</span></label>
+                  <input id="imageSlot4" data-image-slot="4" type="file" accept="image/png,image/jpeg,image/webp">
+                  <div class="reference-preview" data-preview-for="imageSlot4"></div>
+                </div>
+                <div class="reference-slot">
+                  <label for="imageSlot5">图5 <span>可选</span></label>
+                  <input id="imageSlot5" data-image-slot="5" type="file" accept="image/png,image/jpeg,image/webp">
+                  <div class="reference-preview" data-preview-for="imageSlot5"></div>
+                </div>
+              </div>
+              <div class="hint">提示词里写“图1、图2、图3”时，会严格对应这里的槽位顺序。生成成功的图片也可以直接拖到对应槽位里复用。</div>
+            </div>
+            <div class="field">
+              <label for="mask">Mask</label>
+              <input id="mask" type="file" accept="image/png,image/webp">
+              <div class="hint">局部重绘时使用；透明区域会被重绘。</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="grid-2">
+            <div class="field">
+              <label for="batchCount">生成张数</label>
+              <input id="batchCount" type="number" min="1" max="12" step="1" value="1">
+            </div>
+            <div class="field">
+              <label for="parallelCount">并发数</label>
+              <input id="parallelCount" type="number" min="1" max="6" step="1" value="2">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="size">尺寸</label>
+            <select id="size">
+              <option value="auto">auto</option>
+              <option value="1024x1024" selected>1024x1024 方形 1K</option>
+              <option value="1536x1024">1536x1024 横版 1K</option>
+              <option value="1024x1536">1024x1536 竖版 1K</option>
+              <option value="2048x2048">2048x2048 方形 2K</option>
+              <option value="2048x1152">2048x1152 横版 2K</option>
+              <option value="3840x2160">3840x2160 横版 4K</option>
+              <option value="2160x3840">2160x3840 竖版 4K</option>
+              <option value="custom">自定义</option>
+            </select>
+          </div>
+
+          <div class="grid-2 hidden" id="customSizeWrap">
+            <div class="field">
+              <label for="customWidth">宽度</label>
+              <input id="customWidth" type="number" min="16" max="3840" step="16" value="1792">
+            </div>
+            <div class="field">
+              <label for="customHeight">高度</label>
+              <input id="customHeight" type="number" min="16" max="3840" step="16" value="1024">
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="label">画质</span>
+            <div class="chip-row" role="group" aria-label="画质">
+              <button type="button" data-quality="auto" aria-pressed="false">auto</button>
+              <button type="button" data-quality="low" aria-pressed="true">low</button>
+              <button type="button" data-quality="medium" aria-pressed="false">medium</button>
+              <button type="button" data-quality="high" aria-pressed="false">high</button>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="format">输出格式</label>
+              <select id="format">
+                <option value="png">png</option>
+                <option value="jpeg" selected>jpeg</option>
+                <option value="webp">webp</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="background">背景</label>
+              <select id="background">
+                <option value="auto" selected>auto</option>
+                <option value="transparent">transparent</option>
+                <option value="opaque">opaque</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="moderation">审核强度</label>
+              <select id="moderation">
+                <option value="auto" selected>auto</option>
+                <option value="low">low</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="compression">压缩 <span id="compressionValue">85</span></label>
+              <input id="compression" type="range" min="0" max="100" step="1" value="85">
+            </div>
+          </div>
+
+          <details>
+            <summary>高级设置</summary>
+            <div class="advanced-grid">
+              <div class="field">
+                <label for="model">模型</label>
+                <select id="model">
+                  <option value="gpt-image-2" selected>gpt-image-2</option>
+                  <option value="grok-imagine-image">grok-imagine-image</option>
+                  <option value="grok-imagine-image-quality">grok-imagine-image-quality</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="contextModel">上下文模型</label>
+                <input id="contextModel" type="text" value="gpt-5.5" spellcheck="false" placeholder="gpt-5.5">
+              </div>
+              <div class="hint">批量生成会拆成多次独立请求；并发建议 1-3，过高可能触发限流或超时。</div>
+            </div>
+          </details>
+        </div>
+        </div>
+
+        <div class="section action-dock">
+          <div class="actions">
+            <button class="primary" id="submitBtn" type="button">生成图片</button>
+            <button class="secondary" id="abortBtn" type="button" disabled>取消</button>
+          </div>
+          <div id="actionMessage" class="message warn action-message hidden"></div>
+        </div>
+      </section>
+
+      <section class="panel result-panel" aria-label="结果面板">
+        <div class="result-head">
+          <h2>生成结果</h2>
+          <div class="inline">
+            <button class="mini" id="copyJsonBtn" type="button" disabled>复制响应</button>
+            <button class="mini" id="clearBtn" type="button">清空</button>
+          </div>
+        </div>
+
+        <div class="canvas" id="canvas">
+          <div class="empty" id="emptyState">
+            <div class="empty-mark" aria-hidden="true"></div>
+            <strong>等待第一次生成</strong>
+            <span class="hint">结果会在这里渲染；接口返回 b64_json 或 url 都能显示。</span>
+          </div>
+          <div class="history hidden" id="imagesOut"></div>
+        </div>
+
+        <div class="details">
+          <div id="message" class="hidden"></div>
+
+          <div class="status hidden" id="statusBox">
+            <div class="status-line">
+              <span id="statusText">准备请求</span>
+              <span id="elapsed">0s</span>
+            </div>
+            <div class="meter" aria-hidden="true"><div id="meterBar"></div></div>
+          </div>
+
+          <div class="kv">
+            <div class="stat">
+              <span>状态</span>
+              <strong id="statState">未开始</strong>
+            </div>
+            <div class="stat">
+              <span>模型</span>
+              <strong id="statModel">gpt-image-2</strong>
+            </div>
+            <div class="stat">
+              <span>尺寸</span>
+              <strong id="statSize">2048x1152</strong>
+            </div>
+            <div class="stat">
+              <span>Tokens</span>
+              <strong id="statTokens">-</strong>
+            </div>
+          </div>
+
+          <details>
+            <summary>请求预览</summary>
+            <pre id="requestPreview">{}</pre>
+          </details>
+
+          <details>
+            <summary>原始响应</summary>
+            <pre id="rawJson">{}</pre>
+          </details>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="viewer hidden" id="imageViewer" role="dialog" aria-modal="true" aria-label="图片预览">
+    <div class="viewer-bar">
+      <div class="viewer-title" id="viewerTitle">图片预览</div>
+      <div class="viewer-actions">
+        <a class="mini" id="viewerDownload" href="#" download>下载</a>
+        <button class="viewer-close" id="viewerClose" type="button" aria-label="关闭预览">×</button>
+      </div>
+    </div>
+    <div class="viewer-stage" id="viewerStage">
+      <img id="viewerImage" alt="放大预览">
+    </div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    const els = {
+      baseUrl: $("baseUrl"),
+      apiKey: $("apiKey"),
+      rememberKey: $("rememberKey"),
+      showKey: $("showKey"),
+      endpointPreview: $("endpointPreview"),
+      transportProxy: $("transportProxy"),
+      transportDirect: $("transportDirect"),
+      transportHint: $("transportHint"),
+      model: $("model"),
+      contextModel: $("contextModel"),
+      prompt: $("prompt"),
+      refinePromptBtn: $("refinePromptBtn"),
+      images: $("images"),
+      imageSlots: Array.from(document.querySelectorAll("[data-image-slot]")),
+      mask: $("mask"),
+      size: $("size"),
+      customSizeWrap: $("customSizeWrap"),
+      customWidth: $("customWidth"),
+      customHeight: $("customHeight"),
+      format: $("format"),
+      background: $("background"),
+      moderation: $("moderation"),
+      compression: $("compression"),
+      compressionValue: $("compressionValue"),
+      batchCount: $("batchCount"),
+      parallelCount: $("parallelCount"),
+      submitBtn: $("submitBtn"),
+      abortBtn: $("abortBtn"),
+      resetBtn: $("resetBtn"),
+      clearBtn: $("clearBtn"),
+      copyJsonBtn: $("copyJsonBtn"),
+      actionMessage: $("actionMessage"),
+      emptyState: $("emptyState"),
+      imagesOut: $("imagesOut"),
+      message: $("message"),
+      statusBox: $("statusBox"),
+      statusText: $("statusText"),
+      elapsed: $("elapsed"),
+      meterBar: $("meterBar"),
+      statState: $("statState"),
+      statModel: $("statModel"),
+      statSize: $("statSize"),
+      statTokens: $("statTokens"),
+      requestPreview: $("requestPreview"),
+      rawJson: $("rawJson"),
+      imageViewer: $("imageViewer"),
+      viewerImage: $("viewerImage"),
+      viewerTitle: $("viewerTitle"),
+      viewerDownload: $("viewerDownload"),
+      viewerClose: $("viewerClose"),
+      viewerStage: $("viewerStage"),
+      modeGenerate: $("modeGenerate"),
+      modeEdit: $("modeEdit")
+    };
+
+    const STORAGE_KEY = "image2-local-console-settings-v1";
+    const SECRET_KEY = "image2-local-console-api-key-v1";
+    const HISTORY_KEY = "image2-local-console-history-v1";
+    const SERVER_HISTORY_ENDPOINT = "/api/history";
+    const DB_NAME = "image2-local-console-db";
+    const DB_STORE = "images";
+    const MAX_HISTORY_RUNS = 20;
+    const FIXED_BASE_URL = "http://43.134.241.144:8317/v1";
+    const MAX_PROXY_REFERENCE_BYTES = 30 * 1024 * 1024;
+    const REFERENCE_DRAG_SRC_TYPE = "application/x-image2-src";
+    const REFERENCE_DRAG_NAME_TYPE = "application/x-image2-name";
+    const defaultPrompt = "一只戴墨镜的橘猫坐在海边吧台，电影画幅，夕阳光线，细节丰富，真实摄影风格";
+    const defaultSize = "1024x1024";
+
+    let mode = "generate";
+    let quality = "low";
+    let transport = "proxy";
+    let abortController = null;
+    let startedAt = 0;
+    let timerId = 0;
+    let currentProgressText = "准备请求";
+    let lastTickSecond = -1;
+    let lastActionMessageText = "";
+    let lastGlobalErrorKey = "";
+    let lastGlobalErrorAt = 0;
+    let latestJson = null;
+    let batchResults = [];
+    let cachedEditFiles = null;
+    let currentRunId = "";
+    let runCounter = 0;
+    let historyRecords = [];
+    let imageDbPromise = null;
+    let draggedGeneratedImage = null;
+    const referencePreviewUrls = new Map();
+
+    function normalizeBaseUrl(raw) {
+      const value = raw.trim().replace(/\/+$/, "");
+      if (!value) return "";
+      return value;
+    }
+
+    function buildEndpoint(baseUrl, path) {
+      const clean = normalizeBaseUrl(baseUrl);
+      if (!clean) return "";
+      if (/\/v1\/images\/(generations|edits)$/i.test(clean)) {
+        return clean.replace(/\/v1\/images\/(generations|edits)$/i, "/v1" + path);
+      }
+      if (/\/images\/(generations|edits)$/i.test(clean)) {
+        return clean.replace(/\/images\/(generations|edits)$/i, path);
+      }
+      if (/\/v1$/i.test(clean)) return clean + path;
+      return clean + "/v1" + path;
+    }
+
+    function getSizeValue() {
+      if (els.size.value !== "custom") return els.size.value;
+      return `${Number(els.customWidth.value)}x${Number(els.customHeight.value)}`;
+    }
+
+    function clampInt(value, min, max) {
+      const number = Number.parseInt(value, 10);
+      if (Number.isNaN(number)) return min;
+      return Math.max(min, Math.min(max, number));
+    }
+
+    function getBatchCount() {
+      return clampInt(els.batchCount.value, 1, 12);
+    }
+
+    function getParallelCount() {
+      return Math.min(getBatchCount(), clampInt(els.parallelCount.value, 1, 6));
+    }
+
+    function getReferenceFiles() {
+      const slotFiles = els.imageSlots
+        .map((input) => input.files?.[0])
+        .filter(Boolean);
+      if (slotFiles.length) return slotFiles;
+      return Array.from(els.images.files || []).slice(0, 5);
+    }
+
+    function formatFileSize(bytes) {
+      if (!bytes) return "0 KB";
+      if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+      return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+    }
+
+    function clearReferenceSlot(input) {
+      input.value = "";
+      updateReferencePreview(input);
+      clearEditFileCache();
+      updatePreview();
+      saveSettings();
+    }
+
+    function updateReferencePreview(input) {
+      const preview = document.querySelector(`[data-preview-for="${input.id}"]`);
+      const slot = input.closest(".reference-slot");
+      if (!preview || !slot) return;
+      const oldUrl = referencePreviewUrls.get(input.id);
+      if (oldUrl) URL.revokeObjectURL(oldUrl);
+      referencePreviewUrls.delete(input.id);
+
+      const file = input.files?.[0];
+      if (!file) {
+        preview.innerHTML = "";
+        slot.classList.remove("has-preview");
+        return;
+      }
+
+      const url = URL.createObjectURL(file);
+      referencePreviewUrls.set(input.id, url);
+      const slotLabel = `图${input.dataset.imageSlot || ""}`;
+      preview.innerHTML = `
+        <img src="${url}" alt="${slotLabel} 预览" title="点击放大预览">
+        <div>
+          <strong>${escapeHtml(file.name)}</strong>
+          <span>${formatFileSize(file.size)} · ${file.type || "image"}</span>
+        </div>
+        <button class="mini" type="button">清除</button>
+      `;
+      preview.querySelector("img")?.addEventListener("click", () => openViewer(url, `${slotLabel} 预览`, Number(input.dataset.imageSlot || 1)));
+      preview.querySelector("button")?.addEventListener("click", () => clearReferenceSlot(input));
+      slot.classList.add("has-preview");
+    }
+
+    function updateAllReferencePreviews() {
+      els.imageSlots.forEach(updateReferencePreview);
+    }
+
+    function imageFileExtFromMime(mime) {
+      const type = String(mime || "").toLowerCase();
+      if (type.includes("jpeg")) return "jpg";
+      if (type.includes("png")) return "png";
+      if (type.includes("webp")) return "webp";
+      return "";
+    }
+
+    function imageMimeFromExt(ext) {
+      const clean = String(ext || "").replace(/^\./, "").toLowerCase();
+      if (clean === "jpg" || clean === "jpeg") return "image/jpeg";
+      if (clean === "png") return "image/png";
+      if (clean === "webp") return "image/webp";
+      return "";
+    }
+
+    function imageFileExtFromSrc(src) {
+      const value = String(src || "");
+      const dataMatch = /^data:image\/([^;,]+)/i.exec(value);
+      if (dataMatch) return dataMatch[1].toLowerCase() === "jpeg" ? "jpg" : dataMatch[1].toLowerCase();
+      try {
+        const path = new URL(value, location.href).pathname;
+        const ext = path.split(".").pop()?.toLowerCase() || "";
+        if (["jpg", "jpeg", "png", "webp"].includes(ext)) return ext === "jpeg" ? "jpg" : ext;
+      } catch {
+        // Keep fallback below.
+      }
+      return imageFileExtFromMime(els.format.value) || els.format.value || "png";
+    }
+
+    function safeFileStem(name) {
+      return String(name || "image2-reference")
+        .replace(/\.[a-z0-9]+$/i, "")
+        .replace(/[\\/:*?"<>|]+/g, "-")
+        .replace(/\s+/g, "-")
+        .slice(0, 72) || "image2-reference";
+    }
+
+    function isImageFile(file) {
+      if (!file) return false;
+      if (String(file.type || "").startsWith("image/")) return true;
+      return /\.(png|jpe?g|webp)$/i.test(file.name || "");
+    }
+
+    function dragTypes(dataTransfer) {
+      return Array.from(dataTransfer?.types || []).map((type) => String(type).toLowerCase());
+    }
+
+    function canAcceptReferenceDrop(dataTransfer) {
+      const types = dragTypes(dataTransfer);
+      return Boolean(
+        draggedGeneratedImage ||
+        types.includes("files") ||
+        types.includes(REFERENCE_DRAG_SRC_TYPE) ||
+        types.includes("text/uri-list") ||
+        types.includes("text/plain")
+      );
+    }
+
+    function clearReferenceDragState() {
+      document.querySelectorAll(".reference-slot.drag-over").forEach((slot) => {
+        slot.classList.remove("drag-over");
+      });
+    }
+
+    function setReferenceInputFile(input, file) {
+      const transfer = new DataTransfer();
+      transfer.items.add(file);
+      input.files = transfer.files;
+    }
+
+    function applyReferenceFile(input, file) {
+      setReferenceInputFile(input, file);
+      updateReferencePreview(input);
+      clearEditFileCache();
+      updatePreview();
+      saveSettings();
+    }
+
+    function clearReferenceSlots() {
+      els.imageSlots.forEach((input) => {
+        input.value = "";
+        updateReferencePreview(input);
+      });
+      els.images.value = "";
+      els.mask.value = "";
+      clearEditFileCache();
+      updatePreview();
+      saveSettings();
+    }
+
+    function droppedTextUrl(dataTransfer) {
+      const fromList = String(dataTransfer?.getData("text/uri-list") || "")
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .find((line) => line && !line.startsWith("#"));
+      return fromList || String(dataTransfer?.getData("text/plain") || "").trim();
+    }
+
+    function isImageSourceLike(src) {
+      return Boolean(normalizeFetchableImageSrc(src));
+    }
+
+    function normalizeFetchableImageSrc(src) {
+      const value = String(src || "").trim();
+      if (!value) return "";
+      if (/^(data:image\/|blob:|https?:\/\/)/i.test(value)) return value;
+      if (value.startsWith("/") && !value.startsWith("//")) return new URL(value, location.href).href;
+      return "";
+    }
+
+    async function fetchImageThroughLocalProxy(src) {
+      if (location.protocol === "file:") {
+        throw new Error("当前是 file:// 打开方式，无法通过本地代理读取远程图片。请用 http://127.0.0.1:8765/ 打开。");
+      }
+      const response = await fetch("/api/fetch-image", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ src })
+      });
+      if (!response.ok) {
+        let message = "本地代理无法读取这张远程图片。";
+        try {
+          const json = await response.json();
+          message = json.error?.message || message;
+        } catch {
+          const text = await response.text();
+          if (text) message = text.slice(0, 200);
+        }
+        throw new Error(message);
+      }
+      return response.blob();
+    }
+
+    async function blobFromImageSource(src) {
+      const fetchSrc = normalizeFetchableImageSrc(src);
+      if (!fetchSrc) throw new Error("无法识别这张图片的地址。");
+      let directError = null;
+      try {
+        const response = await fetch(fetchSrc);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return await response.blob();
+      } catch (error) {
+        directError = error;
+      }
+      if (/^https?:\/\//i.test(fetchSrc) && new URL(fetchSrc).origin !== location.origin) {
+        return fetchImageThroughLocalProxy(fetchSrc);
+      }
+      throw new Error(directError?.message || "无法读取拖拽的图片。");
+    }
+
+    async function fileFromImageSource(src, name) {
+      const fetchSrc = normalizeFetchableImageSrc(src);
+      if (!fetchSrc) return null;
+      const blob = await blobFromImageSource(fetchSrc);
+      if (!blob.size) throw new Error("拖入的图片内容为空。");
+      const ext = imageFileExtFromMime(blob.type) || imageFileExtFromSrc(fetchSrc) || "png";
+      const type = String(blob.type || "").startsWith("image/") ? blob.type : (imageMimeFromExt(ext) || "image/png");
+      return new File([blob], `${safeFileStem(name)}.${ext}`, { type });
+    }
+
+    async function referenceFileFromDrop(dataTransfer) {
+      const droppedFile = Array.from(dataTransfer?.files || []).find(isImageFile);
+      if (droppedFile) return droppedFile;
+
+      const generated = draggedGeneratedImage;
+      const src = generated?.src ||
+        String(dataTransfer?.getData(REFERENCE_DRAG_SRC_TYPE) || "").trim() ||
+        droppedTextUrl(dataTransfer);
+      const name = generated?.name ||
+        String(dataTransfer?.getData(REFERENCE_DRAG_NAME_TYPE) || "").trim() ||
+        "image2-reference";
+      return fileFromImageSource(src, name);
+    }
+
+    async function handleReferenceDrop(input, event) {
+      event.preventDefault();
+      event.stopPropagation();
+      clearReferenceDragState();
+      try {
+        const file = await referenceFileFromDrop(event.dataTransfer);
+        if (!file) {
+          showMessage("warn", "请拖入图片文件，或把生成成功的图片拖到参考图槽位。");
+          return;
+        }
+        applyReferenceFile(input, file);
+        showMessage("ok", `已添加到图${input.dataset.imageSlot || ""}，下一次参考图编辑会使用它。`);
+      } catch (error) {
+        showMessage("error", error.message || "拖入参考图失败。");
+      } finally {
+        draggedGeneratedImage = null;
+      }
+    }
+
+    function bindReferenceDropTargets() {
+      els.imageSlots.forEach((input) => {
+        const slot = input.closest(".reference-slot");
+        if (!slot) return;
+        ["dragenter", "dragover"].forEach((type) => {
+          slot.addEventListener(type, (event) => {
+            if (!canAcceptReferenceDrop(event.dataTransfer)) return;
+            event.preventDefault();
+            event.dataTransfer.dropEffect = "copy";
+            slot.classList.add("drag-over");
+          });
+        });
+        slot.addEventListener("dragleave", (event) => {
+          if (!slot.contains(event.relatedTarget)) {
+            slot.classList.remove("drag-over");
+          }
+        });
+        slot.addEventListener("drop", (event) => handleReferenceDrop(input, event));
+      });
+    }
+
+    function generatedDragName(item, index) {
+      return `image2-result-${index}.${imageFileExtFromSrc(item.src)}`;
+    }
+
+    function actualFigureImageSrc(figure, fallback = "") {
+      const img = figure?.querySelector("img");
+      return img?.currentSrc || img?.src || fallback || "";
+    }
+
+    function normalizeContextModel(value) {
+      const raw = String(value || "").trim();
+      if (!raw) return "gpt-5.5";
+      if (/^gpt\s*-?\s*5\.5$/i.test(raw)) return "gpt-5.5";
+      return raw;
+    }
+
+    function buildSecondEditPrompt(originalPrompt, sourceLabel) {
+      const context = String(originalPrompt || "").trim() || "无原始提示词记录，请以图1当前画面为准。";
+      return [
+        "基于图1继续做二次修改。",
+        "",
+        `来源：${sourceLabel || "生成结果"}`,
+        "",
+        "原始生成上下文：",
+        context,
+        "",
+        "本次修改要求：",
+        "请在这里写本次要修改的内容",
+        "",
+        "保留要求：",
+        "- 保留图1的主体身份、构图、镜头、光线、材质、画风和已经满意的细节。",
+        "- 只修改“本次修改要求”里明确提到的内容。",
+        "- 不要重新发散成全新画面。"
+      ].join("\n");
+    }
+
+    function focusModificationPlaceholder() {
+      const marker = "请在这里写本次要修改的内容";
+      const index = els.prompt.value.indexOf(marker);
+      els.prompt.focus();
+      if (index >= 0) {
+        els.prompt.setSelectionRange(index, index + marker.length);
+      }
+    }
+
+    async function continueEditFromImage(item, index, figure) {
+      const run = figure.closest(".run");
+      const originalPrompt = run?.dataset.prompt || "";
+      const sourceLabel = `${run?.querySelector(".run-title strong")?.textContent || "历史记录"} / ${item.source || `任务 ${index}`}`;
+      try {
+        showMessage("warn", "正在把这张结果图加入图1，并生成二次修改上下文...");
+        const src = actualFigureImageSrc(figure, item.src);
+        const file = await fileFromImageSource(src, generatedDragName({ ...item, src }, index));
+        if (!file) throw new Error("无法读取这张结果图。");
+        clearReferenceSlots();
+        setMode("edit");
+        els.batchCount.value = "1";
+        els.parallelCount.value = "1";
+        applyReferenceFile(els.imageSlots[0], file);
+        els.prompt.value = buildSecondEditPrompt(originalPrompt, sourceLabel);
+        updatePreview();
+        saveSettings();
+        showMessage("ok", "已进入二次修改：图1 是当前结果图，提示词已带入原始上下文。");
+        els.prompt.scrollIntoView({ behavior: "smooth", block: "center" });
+        focusModificationPlaceholder();
+      } catch (error) {
+        showMessage("error", error.message || "进入二次修改失败。");
+      }
+    }
+
+    function extractContextPrompt(json) {
+      const choicesText = json?.choices?.[0]?.message?.content || json?.choices?.[0]?.text;
+      if (choicesText) return String(choicesText).trim();
+      if (json?.output_text) return String(json.output_text).trim();
+      if (Array.isArray(json?.output)) {
+        const texts = [];
+        json.output.forEach((item) => {
+          if (typeof item?.content === "string") texts.push(item.content);
+          if (Array.isArray(item?.content)) {
+            item.content.forEach((part) => {
+              if (part?.text) texts.push(part.text);
+            });
+          }
+        });
+        if (texts.length) return texts.join("\n").trim();
+      }
+      return "";
+    }
+
+    async function refinePromptWithContextModel() {
+      const prompt = els.prompt.value.trim();
+      const apiKey = els.apiKey.value.trim();
+      if (location.protocol === "file:") {
+        showMessage("error", "请通过 http://127.0.0.1:8765/ 打开页面后再使用 GPT-5.5 整理。");
+        return;
+      }
+      if (!apiKey.startsWith("sk-")) {
+        showMessage("error", "请先填写 sk 开头的 API Key。");
+        return;
+      }
+      if (!prompt) {
+        showMessage("error", "请先填写或通过“继续修改”生成二次修改提示词。");
+        return;
+      }
+
+      const previousText = els.refinePromptBtn.textContent;
+      els.refinePromptBtn.disabled = true;
+      els.refinePromptBtn.textContent = "整理中...";
+      try {
+        const response = await fetch("/api/context-prompt", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            baseUrl: els.baseUrl.value.trim(),
+            apiKey,
+            model: normalizeContextModel(els.contextModel.value),
+            prompt
+          })
+        });
+        const json = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          throw new Error(json.error?.message || `HTTP ${response.status}`);
+        }
+        const refined = String(json.prompt || extractContextPrompt(json) || "").trim();
+        if (!refined) throw new Error("模型没有返回可用提示词。");
+        els.prompt.value = refined;
+        els.contextModel.value = normalizeContextModel(els.contextModel.value);
+        updatePreview();
+        saveSettings();
+        showMessage("ok", `已用 ${els.contextModel.value} 整理二次修改提示词。`);
+        els.prompt.focus();
+      } catch (error) {
+        showMessage("error", `GPT-5.5 整理失败：${error.message || "未知错误"}`);
+      } finally {
+        els.refinePromptBtn.disabled = false;
+        els.refinePromptBtn.textContent = previousText;
+      }
+    }
+
+    function normalizeModel(value) {
+      const raw = String(value || "").trim();
+      const supported = ["gpt-image-2", "grok-imagine-image", "grok-imagine-image-quality"];
+      if (supported.includes(raw)) return raw;
+      if (raw.includes("grok-imagine-image-quality")) return "grok-imagine-image-quality";
+      if (raw.includes("grok-imagine-image")) return "grok-imagine-image";
+      if (raw.includes("gpt-image-2")) return "gpt-image-2";
+      return "gpt-image-2";
+    }
+
+    function validateSize(size) {
+      if (size === "auto") return null;
+      const match = /^(\d+)x(\d+)$/.exec(size);
+      if (!match) return "尺寸格式应为 2048x1152。";
+      const width = Number(match[1]);
+      const height = Number(match[2]);
+      const maxSide = Math.max(width, height);
+      const minSide = Math.min(width, height);
+      const pixels = width * height;
+      if (width % 16 !== 0 || height % 16 !== 0) return "宽高都需要是 16 的倍数。";
+      if (maxSide > 3840) return "最大边不能超过 3840px。";
+      if (maxSide / minSide > 3) return "长短边比例不能超过 3:1。";
+      if (pixels < 655360 || pixels > 8294400) return "总像素需要在 0.65MP 到 8.3MP 之间。";
+      return null;
+    }
+
+    function selectedPath() {
+      return mode === "edit" ? "/images/edits" : "/images/generations";
+    }
+
+    function proxyEndpoint() {
+      return selectedPath() === "/images/edits" ? "/api/images/edits" : "/api/images/generations";
+    }
+
+    function proxyTaskEndpoint(taskId) {
+      return `/api/tasks/${encodeURIComponent(taskId)}`;
+    }
+
+    function isProxyTransport() {
+      return transport === "proxy";
+    }
+
+    function requestFields() {
+      if (els.background.value === "transparent" && els.format.value === "jpeg") {
+        els.format.value = "png";
+      }
+      const format = els.format.value;
+      els.model.value = normalizeModel(els.model.value);
+      const payload = {
+        model: normalizeModel(els.model.value),
+        prompt: els.prompt.value.trim(),
+        size: getSizeValue(),
+        quality,
+        output_format: format,
+        background: els.background.value,
+        moderation: els.moderation.value,
+        n: 1
+      };
+      if (format === "jpeg" || format === "webp") {
+        payload.output_compression = Number(els.compression.value);
+      }
+      return payload;
+    }
+
+    function buildPreviewObject() {
+      const upstream = buildEndpoint(els.baseUrl.value, selectedPath());
+      const endpoint = isProxyTransport() ? proxyEndpoint() : upstream;
+      const payload = requestFields();
+      if (mode === "edit") {
+        return {
+          method: "POST",
+          endpoint,
+          upstream,
+          transport,
+          content_type: "multipart/form-data",
+          authorization: els.apiKey.value ? "Bearer sk-***" : "",
+          fields: {
+            ...payload,
+            images: getReferenceFiles().map((file, index) => `图${index + 1}: ${file.name}`),
+            mask: els.mask.files[0] ? els.mask.files[0].name : null
+          }
+        };
+      }
+      return {
+        method: "POST",
+        endpoint,
+        upstream,
+        transport,
+        content_type: "application/json",
+        authorization: els.apiKey.value ? "Bearer sk-***" : "",
+        body: payload
+      };
+    }
+
+    function updatePreview() {
+      els.baseUrl.value = FIXED_BASE_URL;
+      transport = "proxy";
+      const upstream = buildEndpoint(els.baseUrl.value, selectedPath());
+      const endpoint = isProxyTransport() ? proxyEndpoint() : upstream;
+      els.endpointPreview.textContent = upstream || FIXED_BASE_URL;
+      els.transportProxy.setAttribute("aria-pressed", String(transport === "proxy"));
+      els.transportDirect.setAttribute("aria-pressed", String(transport === "direct"));
+      els.transportHint.textContent = isProxyTransport()
+        ? "推荐：先运行本目录的 server.mjs，再访问 http://127.0.0.1:8765/。"
+        : "直连要求中转站允许浏览器跨域；file:// 页面更容易被 CORS 拦截。";
+      const preview = buildPreviewObject();
+      els.requestPreview.textContent = JSON.stringify(preview, null, 2);
+      els.statModel.textContent = preview.fields?.model || preview.body?.model || "gpt-image-2";
+      els.statSize.textContent = `${getSizeValue()} x ${getBatchCount()}`;
+      els.compression.disabled = !(els.format.value === "jpeg" || els.format.value === "webp");
+      els.compressionValue.textContent = els.compression.value;
+      els.customSizeWrap.classList.toggle("hidden", els.size.value !== "custom");
+      els.batchCount.value = String(getBatchCount());
+      els.parallelCount.value = String(getParallelCount());
+      if (els.background.value === "transparent") {
+        els.compression.disabled = true;
+        setActionProgressText("透明背景需要 png 或 webp；已自动避免 jpeg 输出。");
+      }
+    }
+
+    function saveSettings() {
+      const settings = {
+        baseUrl: els.baseUrl.value,
+        model: normalizeModel(els.model.value),
+        contextModel: normalizeContextModel(els.contextModel.value),
+        prompt: els.prompt.value,
+        size: els.size.value,
+        customWidth: els.customWidth.value,
+        customHeight: els.customHeight.value,
+        format: els.format.value,
+        background: els.background.value,
+        moderation: els.moderation.value,
+        compression: els.compression.value,
+        batchCount: els.batchCount.value,
+        parallelCount: els.parallelCount.value,
+        mode,
+        quality,
+        transport,
+        rememberKey: els.rememberKey.checked
+      };
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+        if (els.rememberKey.checked) {
+          localStorage.setItem(SECRET_KEY, els.apiKey.value);
+        } else {
+          localStorage.removeItem(SECRET_KEY);
+        }
+      } catch {
+        // Some browsers restrict storage on file:// pages. Generation should still work.
+      }
+    }
+
+    function loadSettings() {
+      els.baseUrl.value = FIXED_BASE_URL;
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          els.prompt.value = defaultPrompt;
+          return;
+        }
+        const settings = JSON.parse(raw);
+        els.baseUrl.value = FIXED_BASE_URL;
+        els.model.value = normalizeModel(settings.model);
+        els.contextModel.value = normalizeContextModel(settings.contextModel);
+        els.prompt.value = settings.prompt || defaultPrompt;
+        els.size.value = settings.size || defaultSize;
+        els.customWidth.value = settings.customWidth || "1792";
+        els.customHeight.value = settings.customHeight || "1024";
+        els.format.value = settings.format || "jpeg";
+        els.background.value = settings.background || "auto";
+        els.moderation.value = settings.moderation || "auto";
+        els.compression.value = settings.compression || "85";
+        els.batchCount.value = settings.batchCount || "1";
+        els.parallelCount.value = settings.parallelCount || "2";
+        els.rememberKey.checked = Boolean(settings.rememberKey);
+        mode = settings.mode === "edit" ? "edit" : "generate";
+        quality = settings.quality || "low";
+        transport = "proxy";
+        if (els.rememberKey.checked) {
+          els.apiKey.value = localStorage.getItem(SECRET_KEY) || "";
+        }
+      } catch {
+        els.prompt.value = defaultPrompt;
+      }
+      els.contextModel.value = normalizeContextModel(els.contextModel.value);
+      els.baseUrl.value = FIXED_BASE_URL;
+      transport = "proxy";
+    }
+
+    function setMode(nextMode) {
+      mode = nextMode;
+      document.body.dataset.mode = mode;
+      els.modeGenerate.setAttribute("aria-pressed", String(mode === "generate"));
+      els.modeEdit.setAttribute("aria-pressed", String(mode === "edit"));
+      els.submitBtn.textContent = mode === "edit" ? "编辑图片" : "生成图片";
+      updatePreview();
+      saveSettings();
+    }
+
+    function setQuality(nextQuality) {
+      quality = nextQuality;
+      document.querySelectorAll("[data-quality]").forEach((button) => {
+        button.setAttribute("aria-pressed", String(button.dataset.quality === quality));
+      });
+      updatePreview();
+      saveSettings();
+    }
+
+    function setTransport(nextTransport) {
+      transport = nextTransport === "direct" ? "direct" : "proxy";
+      updatePreview();
+      saveSettings();
+    }
+
+    function showMessage(kind, text) {
+      els.message.className = `message ${kind}`;
+      els.message.textContent = text;
+      els.message.classList.remove("hidden");
+      els.actionMessage.className = `message ${kind} action-message`;
+      els.actionMessage.textContent = text;
+      els.actionMessage.classList.remove("hidden");
+      lastActionMessageText = text;
+    }
+
+    function clearMessage() {
+      els.message.className = "hidden";
+      els.message.textContent = "";
+      els.actionMessage.className = "message warn action-message hidden";
+      els.actionMessage.textContent = "";
+      lastActionMessageText = "";
+    }
+
+    function setActionProgressText(text) {
+      if (lastActionMessageText === text) return;
+      els.actionMessage.className = "message warn action-message";
+      els.actionMessage.textContent = text;
+      els.actionMessage.classList.remove("hidden");
+      lastActionMessageText = text;
+    }
+
+    function setBusy(isBusy) {
+      els.submitBtn.disabled = isBusy;
+      els.abortBtn.disabled = !isBusy;
+      els.submitBtn.textContent = isBusy ? "请求中..." : (mode === "edit" ? "编辑图片" : "生成图片");
+      if (isBusy) {
+        els.statusBox.classList.remove("hidden");
+        startedAt = Date.now();
+        lastTickSecond = -1;
+        currentProgressText = "准备请求";
+        window.clearInterval(timerId);
+        timerId = window.setInterval(tick, 1000);
+        tick();
+      } else {
+        window.clearInterval(timerId);
+        timerId = 0;
+        lastTickSecond = -1;
+        currentProgressText = "准备请求";
+      }
+    }
+
+    function setProgress(text, width) {
+      currentProgressText = text;
+      els.statusText.textContent = text;
+      els.meterBar.style.width = `${Math.max(5, Math.min(width, 98))}%`;
+      if (abortController && !abortController.signal.aborted && !els.actionMessage.classList.contains("error")) {
+        setActionProgressText(text);
+      }
+    }
+
+    function updatePendingTaskTimers(seconds) {
+      currentRun()?.querySelectorAll("figure.pending").forEach((figure) => {
+        const subtitle = figure.querySelector(".task-subtitle");
+        const base = figure.dataset.statusText || subtitle?.textContent || "等待中";
+        const taskStartedAt = Number(figure.dataset.statusAt || startedAt || Date.now());
+        const taskSeconds = Math.max(0, Math.round((Date.now() - taskStartedAt) / 1000));
+        if (subtitle) subtitle.textContent = `${base} · 已等待 ${taskSeconds || seconds}s`;
+      });
+    }
+
+    function tick() {
+      const seconds = Math.max(0, Math.round((Date.now() - startedAt) / 1000));
+      if (seconds === lastTickSecond) return;
+      lastTickSecond = seconds;
+      els.elapsed.textContent = `${seconds}s`;
+      if (abortController && !abortController.signal.aborted) {
+        els.submitBtn.textContent = `请求中 ${seconds}s`;
+        const progressText = `${currentProgressText} · 已等待 ${seconds}s`;
+        els.statusText.textContent = progressText;
+        if (!els.actionMessage.classList.contains("error") && !els.actionMessage.classList.contains("ok")) {
+          setActionProgressText(progressText);
+        }
+        updatePendingTaskTimers(seconds);
+      }
+      const soft = Math.min(91, 8 + Math.log(seconds + 1) * 22);
+      if (!abortController?.signal.aborted) {
+        els.meterBar.style.width = `${soft}%`;
+      }
+    }
+
+    function validateBeforeSubmit() {
+      const endpoint = buildEndpoint(els.baseUrl.value, selectedPath());
+      const key = els.apiKey.value.trim();
+      const prompt = els.prompt.value.trim();
+      if (!endpoint) return "请填写中转站 Base URL。";
+      if (!/^https?:\/\//i.test(endpoint)) return "Base URL 需要以 http:// 或 https:// 开头。";
+      if (isProxyTransport() && location.protocol === "file:") {
+        return "请先双击“启动本地代理.bat”，再通过 http://127.0.0.1:8765/ 打开页面使用。";
+      }
+      if (!key) return "请填写 sk 开头的 API Key。";
+      if (!key.startsWith("sk-")) return "API Key 通常应以 sk- 开头，请检查后再提交。";
+      if (!prompt) return "请填写提示词。";
+      const sizeError = validateSize(getSizeValue());
+      if (sizeError) return sizeError;
+      if (mode === "edit") {
+        const referenceFiles = getReferenceFiles();
+        if (!referenceFiles.length) return "参考图编辑模式至少需要上传 1 张参考图。";
+        const uploadBytes = referenceFiles.reduce((total, file) => total + (file.size || 0), 0) + (els.mask.files[0]?.size || 0);
+        if (isProxyTransport() && uploadBytes > MAX_PROXY_REFERENCE_BYTES) {
+          return `参考图/蒙版合计 ${formatFileSize(uploadBytes)}，超过本地代理建议上限 ${formatFileSize(MAX_PROXY_REFERENCE_BYTES)}。请减少参考图数量，或先压缩图片后再生成。`;
+        }
+      }
+      return null;
+    }
+
+    function buildFormData(payload) {
+      const form = new FormData();
+      Object.entries(payload).forEach(([key, value]) => {
+        if (value !== undefined && value !== null && value !== "") {
+          form.append(key, String(value));
+        }
+      });
+      getReferenceFiles().forEach((file) => {
+        form.append("image[]", file, file.name);
+      });
+      if (els.mask.files[0]) {
+        form.append("mask", els.mask.files[0], els.mask.files[0].name);
+      }
+      return form;
+    }
+
+    function fileToPayload(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = String(reader.result || "");
+          const base64 = result.includes(",") ? result.split(",").pop() : result;
+          resolve({
+            name: file.name,
+            type: file.type || "application/octet-stream",
+            data: base64
+          });
+        };
+        reader.onerror = () => reject(reader.error || new Error("读取图片失败"));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function buildProxyBody(payload) {
+      const body = {
+        baseUrl: els.baseUrl.value.trim(),
+        apiKey: els.apiKey.value.trim(),
+        path: selectedPath(),
+        payload
+      };
+      if (mode === "edit") {
+        const editFiles = await getCachedEditFiles();
+        body.images = editFiles.images;
+        body.mask = editFiles.mask;
+      }
+      return body;
+    }
+
+    async function getCachedEditFiles() {
+      if (cachedEditFiles) return cachedEditFiles;
+      cachedEditFiles = {
+        images: await Promise.all(getReferenceFiles().map(fileToPayload)),
+        mask: els.mask.files[0] ? await fileToPayload(els.mask.files[0]) : null
+      };
+      return cachedEditFiles;
+    }
+
+    async function sendImageRequest(endpoint, payload) {
+      if (isProxyTransport()) {
+        return fetch(proxyEndpoint(), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(await buildProxyBody(payload)),
+          signal: abortController.signal
+        });
+      }
+
+      const headers = {
+        "Authorization": `Bearer ${els.apiKey.value.trim()}`
+      };
+      const options = {
+        method: "POST",
+        headers,
+        signal: abortController.signal
+      };
+
+      if (mode === "edit") {
+        options.body = buildFormData(payload);
+      } else {
+        headers["Content-Type"] = "application/json";
+        options.body = JSON.stringify(payload);
+      }
+      return fetch(endpoint, options);
+    }
+
+    function clearEditFileCache() {
+      cachedEditFiles = null;
+    }
+
+    function proxyHeadersForTask(taskId) {
+      return {
+        "Content-Type": "application/json",
+        "x-task-id": taskId
+      };
+    }
+
+    function readableJsonValue(value) {
+      if (value == null || value === "") return "";
+      if (typeof value === "string") return stripHtml(value).slice(0, 500);
+      if (typeof value === "number" || typeof value === "boolean") return String(value);
+      try {
+        return JSON.stringify(value).slice(0, 500);
+      } catch {
+        return String(value).slice(0, 500);
+      }
+    }
+
+    function responseErrorText(json) {
+      if (!json || typeof json !== "object") return "";
+      const candidates = [
+        json.error?.message,
+        json.error?.code,
+        json.error,
+        json.message,
+        json.msg,
+        json.detail,
+        json.reason,
+        json.status_message,
+        json.data?.message,
+        json.data?.error?.message,
+        json.raw
+      ];
+      if (Array.isArray(json.errors) && json.errors.length) {
+        candidates.push(json.errors.map(readableJsonValue).filter(Boolean).join("; "));
+      }
+      return candidates.map(readableJsonValue).find(Boolean) || "";
+    }
+
+    async function parseResponse(response) {
+      const requestId = response.headers.get("x-request-id") || response.headers.get("x-requestid") || "";
+      const text = await response.text();
+      let json;
+      try {
+        json = text ? JSON.parse(text) : {};
+      } catch {
+        json = { raw: text };
+      }
+      if (!response.ok) {
+        const message = responseErrorText(json) || response.statusText;
+        const suffix = requestId ? ` request_id=${requestId}` : "";
+        const error = new Error(formatHttpError(response.status, message) + suffix);
+        error.rawJson = json;
+        error.status = response.status;
+        throw error;
+      }
+      if (requestId && typeof json === "object" && json) {
+        json._request_id = requestId;
+      }
+      return json;
+    }
+
+    function stripHtml(value) {
+      return String(value || "")
+        .replace(/<script[\s\S]*?<\/script>/gi, " ")
+        .replace(/<style[\s\S]*?<\/style>/gi, " ")
+        .replace(/<[^>]+>/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function formatHttpError(status, message) {
+      const clean = stripHtml(message);
+      if (status === 524 || /524: A timeout occurred|A timeout occurred/i.test(clean)) {
+        return "HTTP 524：中转站源站超时。请求已经到达 newapi.aiproxy.sandboxol.com，但它在 Cloudflare 限时内没有生成完成。请先用 1024x1024 + low 测试，或更换/修复中转站图片通道。";
+      }
+      if (status === 403 && /Image generation is not enabled/i.test(clean)) {
+        return "HTTP 403：这个 API Key 所属分组没有开启图片生成权限。请在中转站后台给该分组开通 image2/gpt-image-2。";
+      }
+      if (status === 400 && /Model .* is not supported/i.test(clean)) {
+        return `HTTP 400：模型名称不被当前图片接口支持。请在高级设置里选择 gpt-image-2、grok-imagine-image 或 grok-imagine-image-quality。原始错误：${clean}`;
+      }
+      return `HTTP ${status}: ${clean || "请求失败"}`;
+    }
+
+    async function wait(ms) {
+      return new Promise((resolve) => window.setTimeout(resolve, ms));
+    }
+
+    function findTaskId(json) {
+      if (!json || typeof json !== "object") return "";
+      if (json.task_id) return String(json.task_id);
+      if (json.taskId) return String(json.taskId);
+      if (json.id && /queued|pending|running|processing|in_progress/i.test(String(json.status || ""))) {
+        return String(json.id);
+      }
+      return "";
+    }
+
+    async function pollTaskIfNeeded(firstJson, taskIndex = 0) {
+      const taskId = findTaskId(firstJson);
+      if (!taskId || extractImages(firstJson).length) return firstJson;
+      let lastJson = firstJson;
+      setProgress(`${taskIndex ? `第 ${taskIndex} 张` : "任务"}排队中：${taskId}`, 30);
+      if (taskIndex) setTaskStatus(taskIndex, `第 ${taskIndex} 张排队中`, `task_id: ${taskId}`, "pending");
+      const endpoint = isProxyTransport()
+        ? proxyTaskEndpoint(taskId)
+        : buildEndpoint(els.baseUrl.value, `/tasks/${encodeURIComponent(taskId)}`);
+      for (let i = 0; i < 180; i += 1) {
+        if (abortController.signal.aborted) throw new DOMException("Aborted", "AbortError");
+        await wait(2000);
+        setProgress(`${taskIndex ? `第 ${taskIndex} 张` : "任务"}轮询中：第 ${i + 1} 次`, Math.min(92, 35 + i * 0.35));
+        if (taskIndex) setTaskStatus(taskIndex, `第 ${taskIndex} 张生成中`, `轮询第 ${i + 1} 次`, "pending");
+        const response = isProxyTransport()
+          ? await fetch(endpoint, {
+              method: "POST",
+              headers: proxyHeadersForTask(taskId),
+              body: JSON.stringify({
+                baseUrl: els.baseUrl.value.trim(),
+                apiKey: els.apiKey.value.trim(),
+                taskId
+              }),
+              signal: abortController.signal
+            })
+          : await fetch(endpoint, {
+              method: "GET",
+              headers: { "Authorization": `Bearer ${els.apiKey.value.trim()}` },
+              signal: abortController.signal
+            });
+        const json = await parseResponse(response);
+        lastJson = json;
+        if (extractImages(json).length) return json;
+        if (/failed|error|cancelled|canceled/i.test(String(json.status || ""))) return json;
+      }
+      return {
+        ...(lastJson && typeof lastJson === "object" ? lastJson : firstJson),
+        _polling_timeout: true,
+        _polling_attempts: 180,
+        _task_id: taskId
+      };
+    }
+
+    function pathHasImageHint(path) {
+      return /(^|[.\[\]_-])(b64_json|b64|base64|image|images|img|image_url|url|uri|src|href|output|result|artifact|artifacts|attachment|attachments|file|files|content|data)([.\[\]_-]|$)/i.test(path);
+    }
+
+    function hasImageMagicBase64(value) {
+      return /^(iVBORw0KGgo|\/9j\/|UklGR|R0lGOD|AAAA[a-zA-Z0-9+/]{8,}Z0lG|AAAA[a-zA-Z0-9+/]{8,}ZnR5cGF2aWY)/.test(value);
+    }
+
+    function isLikelyBase64Image(value, path) {
+      const compact = String(value || "").trim().replace(/\s+/g, "");
+      if (compact.length < 300) return false;
+      if (!/^[A-Za-z0-9+/]+={0,2}$/.test(compact)) return false;
+      return hasImageMagicBase64(compact) || (pathHasImageHint(path) && compact.length > 1200);
+    }
+
+    function detectFormatFromBase64(value, fallback) {
+      const compact = String(value || "").trim().replace(/\s+/g, "");
+      if (compact.startsWith("iVBORw0KGgo")) return "png";
+      if (compact.startsWith("/9j/")) return "jpeg";
+      if (compact.startsWith("UklGR")) return "webp";
+      if (compact.startsWith("R0lGOD")) return "gif";
+      if (/^AAAA[a-zA-Z0-9+/]{8,}(Z0lG|ZnR5cGF2aWY)/.test(compact)) return "avif";
+      return fallback || "png";
+    }
+
+    function normalizeImageSource(value, format, source = "") {
+      if (!value || typeof value !== "string") return "";
+      const text = value.trim();
+      if (!text) return "";
+      if (/^data:image\//i.test(text)) return text;
+      if (/^https?:\/\//i.test(text)) {
+        if (pathHasImageHint(source) || /\.(png|jpe?g|webp|gif|avif)(\?|#|$)/i.test(text)) return text;
+        return "";
+      }
+      if (!isLikelyBase64Image(text, source)) return "";
+      const clean = text.replace(/\s+/g, "");
+      return `data:image/${detectFormatFromBase64(clean, format)};base64,${clean}`;
+    }
+
+    function extractImages(json) {
+      const format = els.format.value || "png";
+      const images = [];
+      const seen = new Set();
+      const visited = new WeakSet();
+
+      const push = (value, source) => {
+        const src = normalizeImageSource(value, format, source);
+        if (!src || seen.has(src)) return;
+        seen.add(src);
+        images.push({ src, source });
+      };
+
+      const walk = (value, path = "response", depth = 0) => {
+        if (value == null || depth > 12) return;
+        if (typeof value === "string") {
+          push(value, path);
+          return;
+        }
+        if (typeof value !== "object") return;
+        if (visited.has(value)) return;
+        visited.add(value);
+
+        if (Array.isArray(value)) {
+          value.forEach((item, index) => walk(item, `${path}[${index}]`, depth + 1));
+          return;
+        }
+
+        if (typeof value.image_url === "string") push(value.image_url, `${path}.image_url`);
+        if (typeof value.image === "string") push(value.image, `${path}.image`);
+        if (typeof value.b64_json === "string") push(value.b64_json, `${path}.b64_json`);
+        if (typeof value.base64 === "string") push(value.base64, `${path}.base64`);
+        if (typeof value.b64 === "string") push(value.b64, `${path}.b64`);
+        if (typeof value.result === "string") push(value.result, `${path}.result`);
+        if (typeof value.url === "string") push(value.url, `${path}.url`);
+
+        Object.entries(value).forEach(([key, item]) => {
+          walk(item, `${path}.${key}`, depth + 1);
+        });
+      };
+
+      walk(json);
+      return images;
+    }
+
+    function responseFieldHints(json) {
+      const hints = [];
+      const visited = new WeakSet();
+      const add = (path, value) => {
+        if (hints.length >= 10) return;
+        if (!pathHasImageHint(path) && !/^https?:\/\//i.test(String(value || ""))) return;
+        const type = Array.isArray(value) ? "array" : typeof value;
+        hints.push(`${path}: ${type}`);
+      };
+
+      const walk = (value, path = "response", depth = 0) => {
+        if (value == null || depth > 5 || hints.length >= 10) return;
+        if (typeof value !== "object") {
+          add(path, value);
+          return;
+        }
+        if (visited.has(value)) return;
+        visited.add(value);
+        add(path, value);
+        if (Array.isArray(value)) {
+          value.slice(0, 6).forEach((item, index) => walk(item, `${path}[${index}]`, depth + 1));
+          return;
+        }
+        Object.entries(value).slice(0, 40).forEach(([key, item]) => {
+          walk(item, `${path}.${key}`, depth + 1);
+        });
+      };
+
+      walk(json);
+      return hints.join("、");
+    }
+
+    function noImageMessage(json) {
+      const upstreamError = responseErrorText(json);
+      if (upstreamError) {
+        return `接口返回了非图片结果：${upstreamError}。请展开原始响应查看完整字段。`;
+      }
+      if (json?._polling_timeout) {
+        return `任务 ${json._task_id || ""} 轮询超时，接口一直没有返回图片字段。建议降低尺寸/画质/并发，或检查中转站任务查询接口。`;
+      }
+      const status = String(json?.status || json?.state || "").trim();
+      if (status && /queued|pending|running|processing|in_progress/i.test(status)) {
+        return `任务仍处于 ${status} 状态，接口还没有返回图片。请稍后重试，或降低并发。`;
+      }
+      const hints = responseFieldHints(json);
+      return hints
+        ? `接口已返回，但没有识别到图片字段。已检测到：${hints}。请展开原始响应查看字段。`
+        : "接口已返回，但没有识别到图片字段。请展开原始响应查看字段。";
+    }
+
+    function isFetchFailure(error) {
+      return /failed to fetch|networkerror|load failed/i.test(String(error?.message || error || ""));
+    }
+
+    function fetchFailureMessage() {
+      return isProxyTransport()
+        ? "浏览器没有拿到本地代理的响应。请确认“启动本地代理.bat”窗口保持开启；如果是参考图编辑，请减少参考图数量或压缩图片后重试。"
+        : "浏览器直连中转站失败，常见原因是中转站未允许 CORS、Base URL 写错或网络不可达。建议切回“本地代理”。";
+    }
+
+    async function prepareDisplayImageItem(item) {
+      if (!isInlineImage(item?.src)) return item;
+      const blob = await srcToBlob(item.src);
+      return {
+        ...item,
+        src: URL.createObjectURL(blob)
+      };
+    }
+
+    async function renderImages(images) {
+      const run = createHistoryRun(images.length);
+      const grid = run.querySelector(".run-grid");
+      for (const [index, item] of images.entries()) {
+        grid.appendChild(createSuccessFigure(await prepareDisplayImageItem(item), index + 1));
+      }
+      updateRunMeta(run, `完成 ${images.length}/${images.length}`);
+      persistRun(run).catch(() => showMessage("warn", "图片已显示，但本地历史保存失败。"));
+      els.emptyState.classList.add("hidden");
+      els.imagesOut.classList.remove("hidden");
+    }
+
+    function createHistoryRun(count, saved = null) {
+      runCounter += 1;
+      currentRunId = saved?.id || `run-${Date.now()}-${runCounter}`;
+      const run = document.createElement("section");
+      run.className = "run";
+      run.dataset.runId = currentRunId;
+      run.dataset.prompt = saved?.prompt ?? els.prompt.value.trim();
+      run.dataset.modeText = saved?.modeText || (mode === "edit" ? "参考图编辑" : "文生图");
+      run.dataset.size = saved?.size || getSizeValue();
+      run.dataset.quality = saved?.quality || quality;
+      run.dataset.createdAt = saved?.createdAt || new Date().toISOString();
+      const time = new Date(run.dataset.createdAt).toLocaleString("zh-CN", { hour12: false });
+      const modeText = run.dataset.modeText;
+      const prompt = run.dataset.prompt || "无提示词";
+      const displayIndex = saved?.displayIndex || runCounter;
+      run.innerHTML = `
+        <div class="run-head">
+          <div class="run-title">
+            <strong>第 ${displayIndex} 次生成</strong>
+            <span>${time} · ${modeText} · ${run.dataset.size} · ${run.dataset.quality}</span>
+          </div>
+          <div class="run-prompt" title="${escapeHtml(prompt)}">
+            <span>提示词：${escapeHtml(prompt)}</span>
+            <button class="mini copy-prompt" type="button">复制</button>
+          </div>
+          <span class="run-meta">准备 ${count} 张</span>
+        </div>
+        <div class="images run-grid"></div>
+      `;
+      run.querySelector(".copy-prompt")?.addEventListener("click", () => copyPromptFromRun(run));
+      if (saved?.append) {
+        els.imagesOut.append(run);
+      } else {
+        els.imagesOut.prepend(run);
+      }
+      els.emptyState.classList.add("hidden");
+      els.imagesOut.classList.remove("hidden");
+      return run;
+    }
+
+    function currentRun() {
+      return els.imagesOut.querySelector(`[data-run-id="${currentRunId}"]`);
+    }
+
+    function updateRunMeta(run, text) {
+      const meta = run?.querySelector(".run-meta");
+      if (meta) meta.textContent = text;
+    }
+
+    function createTaskFigure(index) {
+      const figure = document.createElement("figure");
+      figure.className = "pending";
+      figure.dataset.taskIndex = String(index);
+      figure.dataset.statusText = "排队中";
+      figure.dataset.statusAt = String(Date.now());
+
+      const body = document.createElement("div");
+      body.className = "task-body";
+      body.innerHTML = `
+        <div class="spinner" aria-hidden="true"></div>
+        <div class="task-title">第 ${index} 张等待中</div>
+        <div class="task-subtitle">排队中</div>
+      `;
+
+      const caption = document.createElement("figcaption");
+      caption.innerHTML = `<span>任务 ${index}</span><span>pending</span>`;
+      figure.append(body, caption);
+      return figure;
+    }
+
+    function prepareBatchFigures(count) {
+      const run = createHistoryRun(count);
+      const grid = run.querySelector(".run-grid");
+      for (let index = 1; index <= count; index += 1) {
+        grid.appendChild(createTaskFigure(index));
+      }
+      updateRunMeta(run, `进行中 0/${count}`);
+    }
+
+    function taskFigure(index) {
+      return currentRun()?.querySelector(`[data-task-index="${index}"]`);
+    }
+
+    function setTaskStatus(index, title, subtitle, state = "pending") {
+      const figure = taskFigure(index);
+      if (!figure) return;
+      figure.className = state;
+      figure.dataset.statusText = subtitle;
+      figure.dataset.statusAt = String(Date.now());
+      const titleEl = figure.querySelector(".task-title");
+      const subtitleEl = figure.querySelector(".task-subtitle");
+      const caption = figure.querySelector("figcaption");
+      if (titleEl) titleEl.textContent = title;
+      if (subtitleEl) subtitleEl.textContent = subtitle;
+      if (caption) caption.innerHTML = `<span>任务 ${index}</span><span>${state}</span>`;
+    }
+
+    function createSuccessFigure(item, index) {
+      const figure = document.createElement("figure");
+      figure.dataset.taskIndex = String(index);
+      const img = document.createElement("img");
+      img.alt = `Image2 result ${index}`;
+      img.src = item.src;
+      img.tabIndex = 0;
+      img.draggable = true;
+      img.title = "点击放大预览；也可以拖到左侧参考图槽位";
+      img.addEventListener("click", () => openViewer(actualFigureImageSrc(figure, item.src), img.alt, index));
+      img.addEventListener("dragstart", (event) => {
+        const src = actualFigureImageSrc(figure, item.src);
+        const name = generatedDragName({ ...item, src }, index);
+        draggedGeneratedImage = { src, name };
+        event.dataTransfer.effectAllowed = "copy";
+        event.dataTransfer.setData(REFERENCE_DRAG_NAME_TYPE, name);
+        if (!String(src || "").startsWith("data:image/")) {
+          event.dataTransfer.setData(REFERENCE_DRAG_SRC_TYPE, src);
+          event.dataTransfer.setData("text/uri-list", src);
+        } else {
+          event.dataTransfer.setData(REFERENCE_DRAG_SRC_TYPE, "inline-image");
+        }
+      });
+      img.addEventListener("dragend", () => {
+        draggedGeneratedImage = null;
+        clearReferenceDragState();
+      });
+      img.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          openViewer(actualFigureImageSrc(figure, item.src), img.alt, index);
+        }
+      });
+
+      const caption = document.createElement("figcaption");
+      const label = document.createElement("span");
+      label.textContent = item.source || `任务 ${index}`;
+
+      const actions = document.createElement("span");
+      const continueEdit = document.createElement("button");
+      continueEdit.className = "mini";
+      continueEdit.type = "button";
+      continueEdit.textContent = "继续修改";
+      continueEdit.addEventListener("click", () => continueEditFromImage(item, index, figure));
+
+      const download = document.createElement("a");
+      download.className = "mini";
+      download.textContent = "下载";
+      download.href = item.src;
+      download.target = "_blank";
+      download.rel = "noreferrer";
+      download.download = `image2-${new Date().toISOString().replace(/[:.]/g, "-")}-${index}.${els.format.value}`;
+      actions.append(continueEdit, download);
+
+      caption.append(label, actions);
+      figure.append(img, caption);
+      return figure;
+    }
+
+    function setTaskSuccess(index, item) {
+      const figure = taskFigure(index);
+      const success = createSuccessFigure(item, index);
+      if (figure) {
+        figure.replaceWith(success);
+      } else {
+        currentRun()?.querySelector(".run-grid")?.appendChild(success);
+      }
+    }
+
+    function setTaskError(index, message) {
+      const figure = taskFigure(index);
+      if (!figure) return;
+      figure.className = "error";
+      const body = figure.querySelector(".task-body");
+      const caption = figure.querySelector("figcaption");
+      if (body) {
+        body.innerHTML = `
+          <div class="task-error" aria-hidden="true">!</div>
+          <div class="task-title">第 ${index} 张失败</div>
+          <div class="task-subtitle">${escapeHtml(message)}</div>
+        `;
+      }
+      if (caption) caption.innerHTML = `<span>任务 ${index}</span><span>error</span>`;
+    }
+
+    function createRestoredMissingFigure(index, message) {
+      const figure = document.createElement("figure");
+      figure.className = "error";
+      figure.dataset.taskIndex = String(index);
+      const body = document.createElement("div");
+      body.className = "task-body";
+      body.innerHTML = `
+        <div class="task-error" aria-hidden="true">!</div>
+        <div class="task-title">第 ${index} 张无法恢复</div>
+        <div class="task-subtitle">${escapeHtml(message)}</div>
+      `;
+      const caption = document.createElement("figcaption");
+      caption.innerHTML = `<span>任务 ${index}</span><span>missing</span>`;
+      figure.append(body, caption);
+      return figure;
+    }
+
+    function openImageDb() {
+      if (imageDbPromise) return imageDbPromise;
+      imageDbPromise = new Promise((resolve, reject) => {
+        if (!("indexedDB" in window)) {
+          reject(new Error("当前浏览器不支持 IndexedDB。"));
+          return;
+        }
+        const request = indexedDB.open(DB_NAME, 1);
+        request.onupgradeneeded = () => {
+          request.result.createObjectStore(DB_STORE);
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error || new Error("打开 IndexedDB 失败。"));
+      });
+      return imageDbPromise;
+    }
+
+    async function idbPut(key, value) {
+      const db = await openImageDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(DB_STORE, "readwrite");
+        tx.objectStore(DB_STORE).put(value, key);
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error || new Error("写入图片缓存失败。"));
+      });
+    }
+
+    async function idbGet(key) {
+      const db = await openImageDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(DB_STORE, "readonly");
+        const request = tx.objectStore(DB_STORE).get(key);
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error || new Error("读取图片缓存失败。"));
+      });
+    }
+
+    async function idbDelete(key) {
+      try {
+        const db = await openImageDb();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(DB_STORE, "readwrite");
+          tx.objectStore(DB_STORE).delete(key);
+          tx.oncomplete = resolve;
+          tx.onerror = () => reject(tx.error || new Error("删除图片缓存失败。"));
+        });
+      } catch {
+        // Cache cleanup is best-effort.
+      }
+    }
+
+    async function idbClear() {
+      try {
+        const db = await openImageDb();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(DB_STORE, "readwrite");
+          tx.objectStore(DB_STORE).clear();
+          tx.oncomplete = resolve;
+          tx.onerror = () => reject(tx.error || new Error("清空图片缓存失败。"));
+        });
+      } catch {
+        // Ignore unavailable IndexedDB.
+      }
+    }
+
+    function isInlineImage(src) {
+      return String(src || "").startsWith("data:image/");
+    }
+
+    function isBlobImage(src) {
+      return String(src || "").startsWith("blob:");
+    }
+
+    async function srcToBlob(src) {
+      const response = await fetch(src);
+      return response.blob();
+    }
+
+    async function imageRefFromSrc(src, runId, index) {
+      if (isInlineImage(src) || isBlobImage(src)) {
+        const id = `${runId}-${index}-${Date.now()}`;
+        await idbPut(id, await srcToBlob(src));
+        return { type: "blob", id };
+      }
+      return { type: "url", src };
+    }
+
+    async function srcFromImageRef(image) {
+      if (image?.type === "blob" && image.id) {
+        const blob = await idbGet(image.id);
+        return blob ? URL.createObjectURL(blob) : "";
+      }
+      return image?.src || "";
+    }
+
+    function compactImageRef(image) {
+      if (!image || typeof image !== "object") return null;
+      if (image.type === "blob" && image.id) return { type: "blob", id: image.id, source: image.source || "" };
+      if (image.type === "url" && image.src && !isInlineImage(image.src) && !isBlobImage(image.src)) {
+        return { type: "url", src: image.src, source: image.source || "" };
+      }
+      if (!image.type && image.src && !isInlineImage(image.src) && !isBlobImage(image.src)) {
+        return { type: "url", src: image.src, source: image.source || "" };
+      }
+      return null;
+    }
+
+    function compactHistoryRecords(records) {
+      return (Array.isArray(records) ? records : [])
+        .map((record) => ({
+          id: record.id,
+          prompt: record.prompt || "",
+          modeText: record.modeText || "",
+          size: record.size || "",
+          quality: record.quality || "",
+          createdAt: record.createdAt || new Date().toISOString(),
+          meta: record.meta || "",
+          images: (record.images || []).map(compactImageRef).filter(Boolean)
+        }))
+        .filter((record) => record.id && record.images.length);
+    }
+
+    async function cleanupUnusedImages(records) {
+      const keep = new Set();
+      records.forEach((record) => {
+        (record.images || []).forEach((image) => {
+          if (image.type === "blob" && image.id) keep.add(image.id);
+        });
+      });
+      const previous = new Set();
+      historyRecords.forEach((record) => {
+        (record.images || []).forEach((image) => {
+          if (image.type === "blob" && image.id) previous.add(image.id);
+        });
+      });
+      await Promise.all(Array.from(previous).filter((id) => !keep.has(id)).map(idbDelete));
+    }
+
+    async function persistRun(run) {
+      if (!run) return;
+      const images = await Promise.all(Array.from(run.querySelectorAll("figure img")).map(async (img, index) => ({
+        ...(await imageRefFromSrc(img.src, run.dataset.runId, index + 1)),
+        source: img.closest("figure")?.querySelector("figcaption span")?.textContent || `任务 ${index + 1}`
+      })));
+      if (!images.length) return;
+      const record = {
+        id: run.dataset.runId,
+        prompt: run.dataset.prompt || "",
+        modeText: run.dataset.modeText || "",
+        size: run.dataset.size || "",
+        quality: run.dataset.quality || "",
+        createdAt: run.dataset.createdAt || new Date().toISOString(),
+        meta: run.querySelector(".run-meta")?.textContent || "",
+        images
+      };
+      const nextRecords = [record, ...historyRecords.filter((item) => item.id !== record.id)].slice(0, MAX_HISTORY_RUNS);
+      await cleanupUnusedImages(nextRecords);
+      historyRecords = nextRecords;
+      saveHistory();
+    }
+
+    function saveHistory() {
+      const compactRecords = compactHistoryRecords(historyRecords);
+      try {
+        localStorage.removeItem(HISTORY_KEY);
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(compactRecords));
+      } catch {
+        historyRecords = compactRecords.slice(0, Math.max(1, Math.floor(compactRecords.length / 2)));
+        try {
+          localStorage.removeItem(HISTORY_KEY);
+          localStorage.setItem(HISTORY_KEY, JSON.stringify(historyRecords));
+          showMessage("warn", `本地历史空间不足，已只保留最近 ${historyRecords.length} 组。`);
+        } catch {
+          try {
+            localStorage.removeItem(HISTORY_KEY);
+          } catch {
+            // Ignore unavailable storage.
+          }
+          showMessage("warn", "浏览器本地存储不可写，图片仍显示在当前页面；建议先清空旧历史或继续用本地代理历史。");
+        }
+      }
+      saveServerHistory();
+    }
+
+    async function imageSrcForServer(src) {
+      if (!String(src || "").startsWith("blob:")) return src;
+      const blob = await (await fetch(src)).blob();
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.onerror = () => reject(reader.error || new Error("读取历史图片失败"));
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    async function collectServerHistoryFromDom() {
+      const runs = Array.from(els.imagesOut.querySelectorAll(".run")).slice(0, MAX_HISTORY_RUNS);
+      const records = [];
+      for (const run of runs) {
+        const images = [];
+        for (const [index, img] of Array.from(run.querySelectorAll("figure img")).entries()) {
+          images.push({
+            type: "url",
+            src: await imageSrcForServer(img.src),
+            source: img.closest("figure")?.querySelector("figcaption span")?.textContent || `任务 ${index + 1}`
+          });
+        }
+        if (!images.length) continue;
+        records.push({
+          id: run.dataset.runId,
+          prompt: run.dataset.prompt || "",
+          modeText: run.dataset.modeText || "",
+          size: run.dataset.size || "",
+          quality: run.dataset.quality || "",
+          createdAt: run.dataset.createdAt || new Date().toISOString(),
+          meta: run.querySelector(".run-meta")?.textContent || "",
+          images
+        });
+      }
+      return records;
+    }
+
+    async function saveServerHistory() {
+      if (location.protocol === "file:") return;
+      try {
+        await fetch(SERVER_HISTORY_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ records: compactHistoryRecords(historyRecords) })
+        });
+      } catch {
+        // Browser storage remains as fallback.
+      }
+    }
+
+    async function loadServerHistory() {
+      if (location.protocol === "file:") return null;
+      try {
+        const response = await fetch(SERVER_HISTORY_ENDPOINT);
+        if (!response.ok) return null;
+        const records = await response.json();
+        return Array.isArray(records) ? records : null;
+      } catch {
+        return null;
+      }
+    }
+
+    async function loadHistory() {
+      const serverRecords = await loadServerHistory();
+      if (serverRecords) {
+        historyRecords = serverRecords;
+        try {
+          localStorage.removeItem(HISTORY_KEY);
+        } catch {
+          // Server history is available; stale browser history can be ignored.
+        }
+      } else {
+      try {
+        const raw = localStorage.getItem(HISTORY_KEY);
+        historyRecords = raw ? JSON.parse(raw) : [];
+      } catch {
+        historyRecords = [];
+      }
+      }
+      if (!Array.isArray(historyRecords) || !historyRecords.length) return;
+      let migrated = false;
+      const recordsToRender = historyRecords
+        .slice(0, MAX_HISTORY_RUNS)
+        .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+      const totalRuns = recordsToRender.length;
+      for (const [recordIndex, record] of recordsToRender.entries()) {
+        const run = createHistoryRun(record.images?.length || 0, {
+          ...record,
+          append: true,
+          displayIndex: totalRuns - recordIndex
+        });
+        const grid = run.querySelector(".run-grid");
+        for (const [index, item] of (record.images || []).entries()) {
+          if (item.src && (isInlineImage(item.src) || isBlobImage(item.src))) migrated = true;
+          const src = await srcFromImageRef(item);
+          if (src) {
+            grid.appendChild(createSuccessFigure({ ...item, src }, index + 1));
+          } else {
+            grid.appendChild(createRestoredMissingFigure(index + 1, item.source || "图片缓存缺失"));
+          }
+        }
+        updateRunMeta(run, record.meta || `已恢复 ${record.images?.length || 0} 张`);
+      }
+      els.emptyState.classList.add("hidden");
+      els.imagesOut.classList.remove("hidden");
+      runCounter = Math.max(historyRecords.length, totalRuns);
+      currentRunId = "";
+      if (migrated) {
+        const runs = Array.from(els.imagesOut.querySelectorAll(".run"));
+        historyRecords = [];
+        for (const run of runs.reverse()) {
+          await persistRun(run);
+        }
+        showMessage("ok", "已自动精简旧历史，后续保存不会再把大图塞进浏览器本地存储。");
+      }
+    }
+
+    function openViewer(src, title, index) {
+      els.viewerImage.src = src;
+      els.viewerImage.alt = title || "放大预览";
+      els.viewerTitle.textContent = title || "图片预览";
+      els.viewerDownload.href = src;
+      els.viewerDownload.download = `image2-preview-${new Date().toISOString().replace(/[:.]/g, "-")}-${index || 1}.${els.format.value}`;
+      els.imageViewer.classList.remove("hidden");
+      els.viewerClose.focus();
+    }
+
+    function closeViewer() {
+      els.imageViewer.classList.add("hidden");
+      els.viewerImage.removeAttribute("src");
+      els.viewerDownload.href = "#";
+    }
+
+    async function copyText(text, successMessage) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showMessage("ok", successMessage);
+        return true;
+      } catch {
+        els.rawJson.textContent = text;
+        showMessage("warn", "当前页面不允许写入剪贴板，内容已显示在原始响应区域，可手动复制。");
+        return false;
+      }
+    }
+
+    function copyPromptFromRun(run) {
+      const prompt = run?.dataset.prompt || "";
+      copyText(prompt, "提示词已复制。");
+    }
+
+    function escapeHtml(value) {
+      return String(value || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function updateStats(json, imageCount) {
+      const usage = json?.usage || {};
+      const total = usage.total_tokens ?? usage.total ?? "-";
+      els.statTokens.textContent = total === "-" ? "-" : String(total);
+      els.statState.textContent = imageCount ? `完成，${imageCount} 张` : (json?.status || "无图片");
+      els.rawJson.textContent = JSON.stringify(safeJsonForDisplay(json || {}), null, 2);
+      els.copyJsonBtn.disabled = !json;
+    }
+
+    function safeJsonForDisplay(value) {
+      if (typeof value === "string") {
+        if (value.startsWith("data:image/") || value.length > 1200) {
+          return `${value.slice(0, 120)}... [${value.length} chars]`;
+        }
+        return value;
+      }
+      if (Array.isArray(value)) return value.map(safeJsonForDisplay);
+      if (value && typeof value === "object") {
+        const output = {};
+        Object.entries(value).forEach(([key, item]) => {
+          output[key] = safeJsonForDisplay(item);
+        });
+        return output;
+      }
+      return value;
+    }
+
+    async function runOneGeneration(index, total) {
+      if (abortController.signal.aborted) throw new DOMException("Aborted", "AbortError");
+      setTaskStatus(index, `第 ${index} 张生成中`, "正在向中转站发送请求", "pending");
+      const endpoint = buildEndpoint(els.baseUrl.value, selectedPath());
+      const payload = requestFields();
+      const response = await sendImageRequest(endpoint, payload);
+      setTaskStatus(index, `第 ${index} 张等待中`, "请求已发送，等待返回图片", "pending");
+      const firstJson = await parseResponse(response);
+      const json = await pollTaskIfNeeded(firstJson, index);
+      const images = extractImages(json);
+      if (!images.length) {
+        const error = new Error(noImageMessage(json));
+        error.rawJson = json;
+        throw error;
+      }
+      const item = await prepareDisplayImageItem({
+        ...images[0],
+        source: `任务 ${index} / ${images[0].source}`
+      });
+      setTaskSuccess(index, item);
+      return { index, ok: true, json, image: item };
+    }
+
+    async function runBatch() {
+      const total = getBatchCount();
+      const concurrency = getParallelCount();
+      let nextIndex = 1;
+      let done = 0;
+      let ok = 0;
+      let failed = 0;
+      const results = [];
+
+      prepareBatchFigures(total);
+      setProgress(`批量生成中：0/${total}`, 8);
+      els.statState.textContent = `批量中 0/${total}`;
+
+      async function worker() {
+        while (nextIndex <= total && !abortController.signal.aborted) {
+          const index = nextIndex;
+          nextIndex += 1;
+          setTaskStatus(index, `第 ${index} 张排队完成`, "准备开始生成", "pending");
+          try {
+            const result = await runOneGeneration(index, total);
+            results[index - 1] = result;
+            ok += 1;
+          } catch (error) {
+            if (error.name === "AbortError") {
+              throw error;
+            }
+            const message = isFetchFailure(error) ? fetchFailureMessage() : (error.message || "生成失败");
+            setTaskError(index, message);
+            results[index - 1] = {
+              index,
+              ok: false,
+              error: message,
+              raw: error.rawJson ? safeJsonForDisplay(error.rawJson) : null,
+              network: isFetchFailure(error) ? {
+                transport,
+                endpoint: isProxyTransport() ? proxyEndpoint() : buildEndpoint(els.baseUrl.value, selectedPath())
+              } : null
+            };
+            failed += 1;
+          } finally {
+            done += 1;
+            setProgress(`批量生成中：${done}/${total}`, 8 + (done / total) * 90);
+            els.statState.textContent = `完成 ${done}/${total}`;
+            updateRunMeta(currentRun(), `完成 ${done}/${total} · 成功 ${ok} · 失败 ${failed}`);
+          }
+        }
+      }
+
+      await Promise.all(Array.from({ length: concurrency }, worker));
+      persistRun(currentRun()).catch(() => showMessage("warn", "图片已显示，但本地历史保存失败。"));
+      return { total, ok, failed, results };
+    }
+
+    async function submit() {
+      clearMessage();
+      updatePreview();
+      showMessage("warn", "已点击，正在检查参数...");
+      const error = validateBeforeSubmit();
+      if (error) {
+        showMessage("error", error);
+        return;
+      }
+
+      saveSettings();
+      clearEditFileCache();
+      abortController = new AbortController();
+      setBusy(true);
+      const editNotice = mode === "edit" && getBatchCount() > 1 ? "参考图会复用同一组上传文件，建议并发 1-2。" : "";
+      showMessage("warn", `参数已通过，正在启动 ${getBatchCount()} 个生成任务，并发 ${getParallelCount()}。${editNotice}`);
+      setProgress("正在发送请求", 10);
+      els.statState.textContent = "请求中";
+
+      try {
+        if (getBatchCount() > 1) {
+          const summary = await runBatch();
+          batchResults = summary.results;
+          latestJson = summary;
+          els.rawJson.textContent = JSON.stringify(safeJsonForDisplay(summary), null, 2);
+          els.copyJsonBtn.disabled = false;
+          els.statTokens.textContent = "-";
+          els.statState.textContent = `成功 ${summary.ok}/${summary.total}`;
+          if (summary.failed) {
+            showMessage("warn", `批量完成：成功 ${summary.ok} 张，失败 ${summary.failed} 张。失败任务可在卡片里查看原因。`);
+          } else {
+            showMessage("ok", `批量完成：成功 ${summary.ok} 张。`);
+          }
+        } else {
+          prepareBatchFigures(1);
+          setTaskStatus(1, "第 1 张生成中", "正在连接中转站", "pending");
+          updateRunMeta(currentRun(), "请求已创建 · 等待返回");
+          const endpoint = buildEndpoint(els.baseUrl.value, selectedPath());
+          const payload = requestFields();
+
+          setProgress("正在发送 image2 请求", 14);
+          const response = await sendImageRequest(endpoint, payload);
+          setTaskStatus(1, "第 1 张等待中", "请求已发送，image2 正在生成", "pending");
+          updateRunMeta(currentRun(), "请求已发送 · 等待 image2 返回");
+          setProgress("等待 image2 返回图片", 28);
+          const firstJson = await parseResponse(response);
+          setTaskStatus(1, "第 1 张处理中", "已收到中转站响应，正在解析结果", "pending");
+          setProgress("处理中转站响应", 55);
+          latestJson = await pollTaskIfNeeded(firstJson, 1);
+          const images = extractImages(latestJson);
+          setProgress("渲染结果", 96);
+          updateStats(latestJson, images.length);
+
+          if (!images.length) {
+            const message = noImageMessage(latestJson);
+            setTaskError(1, message);
+            updateRunMeta(currentRun(), "完成 0/1 · 无图片");
+            showMessage("warn", message);
+          } else {
+            for (const [imageIndex, item] of images.entries()) {
+              const displayIndex = imageIndex + 1;
+              const displayItem = await prepareDisplayImageItem(item);
+              if (imageIndex === 0) {
+                setTaskSuccess(1, displayItem);
+              } else {
+                currentRun()?.querySelector(".run-grid")?.appendChild(createSuccessFigure(displayItem, displayIndex));
+              }
+            }
+            updateRunMeta(currentRun(), `完成 ${images.length}/${images.length}`);
+            persistRun(currentRun()).catch(() => showMessage("warn", "图片已显示，但本地历史保存失败。"));
+            showMessage("ok", "生成完成。");
+          }
+        }
+        els.meterBar.style.width = "100%";
+      } catch (err) {
+        if (err.name === "AbortError") {
+          if (getBatchCount() === 1) setTaskError(1, "已取消请求。");
+          showMessage("warn", "已取消请求。");
+          els.statState.textContent = "已取消";
+        } else if (isFetchFailure(err)) {
+          const message = fetchFailureMessage();
+          if (getBatchCount() === 1) setTaskError(1, message);
+          showMessage("error", message);
+          els.statState.textContent = "请求失败";
+        } else {
+          if (getBatchCount() === 1) setTaskError(1, err.message || "请求失败");
+          showMessage("error", err.message);
+          els.statState.textContent = "请求失败";
+        }
+      } finally {
+        setBusy(false);
+        abortController = null;
+      }
+    }
+
+    function clearResult() {
+      latestJson = null;
+      batchResults = [];
+      historyRecords = [];
+      try {
+        localStorage.removeItem(HISTORY_KEY);
+      } catch {
+        // Ignore unavailable storage.
+      }
+      if (location.protocol !== "file:") {
+        fetch(SERVER_HISTORY_ENDPOINT, { method: "DELETE" }).catch(() => {});
+      }
+      idbClear();
+      clearEditFileCache();
+      els.imagesOut.innerHTML = "";
+      els.imagesOut.classList.add("hidden");
+      els.emptyState.classList.remove("hidden");
+      els.rawJson.textContent = "{}";
+      els.statState.textContent = "未开始";
+      els.statTokens.textContent = "-";
+      els.copyJsonBtn.disabled = true;
+      clearMessage();
+    }
+
+    function resetAll() {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(SECRET_KEY);
+        localStorage.removeItem(HISTORY_KEY);
+      } catch {
+        // Storage can be unavailable on some file:// contexts.
+      }
+      idbClear();
+      els.baseUrl.value = FIXED_BASE_URL;
+      els.apiKey.value = "";
+      els.rememberKey.checked = false;
+      els.showKey.checked = false;
+      els.apiKey.type = "password";
+      els.model.value = "gpt-image-2";
+      els.prompt.value = defaultPrompt;
+      els.size.value = defaultSize;
+      els.customWidth.value = "1792";
+      els.customHeight.value = "1024";
+      els.format.value = "jpeg";
+      els.background.value = "auto";
+      els.moderation.value = "auto";
+      els.compression.value = "85";
+      els.batchCount.value = "1";
+      els.parallelCount.value = "2";
+      setTransport("proxy");
+      setMode("generate");
+      setQuality("low");
+      clearResult();
+      updatePreview();
+    }
+
+    function bindEvents() {
+      [
+        els.apiKey,
+        els.model,
+        els.contextModel,
+        els.prompt,
+        els.size,
+        els.customWidth,
+        els.customHeight,
+        els.format,
+        els.background,
+        els.moderation,
+        els.compression,
+        els.batchCount,
+        els.parallelCount,
+        els.images,
+        ...els.imageSlots,
+        els.mask
+      ].forEach((element) => {
+        element.addEventListener("input", () => {
+          updatePreview();
+          saveSettings();
+        });
+        element.addEventListener("change", () => {
+          if (element === els.images || els.imageSlots.includes(element) || element === els.mask) clearEditFileCache();
+          if (els.imageSlots.includes(element)) updateReferencePreview(element);
+          updatePreview();
+          saveSettings();
+        });
+      });
+
+      els.rememberKey.addEventListener("change", saveSettings);
+      els.showKey.addEventListener("change", () => {
+        els.apiKey.type = els.showKey.checked ? "text" : "password";
+      });
+      els.transportProxy.addEventListener("click", () => setTransport("proxy"));
+      els.transportDirect.addEventListener("click", () => setTransport("direct"));
+      els.modeGenerate.addEventListener("click", () => setMode("generate"));
+      els.modeEdit.addEventListener("click", () => setMode("edit"));
+      els.refinePromptBtn.addEventListener("click", refinePromptWithContextModel);
+      document.querySelectorAll("[data-quality]").forEach((button) => {
+        button.addEventListener("click", () => setQuality(button.dataset.quality));
+      });
+      els.submitBtn.addEventListener("click", submit);
+      els.abortBtn.addEventListener("click", () => abortController?.abort());
+      els.clearBtn.addEventListener("click", clearResult);
+      els.resetBtn.addEventListener("click", resetAll);
+      bindReferenceDropTargets();
+      els.viewerClose.addEventListener("click", closeViewer);
+      els.viewerStage.addEventListener("click", closeViewer);
+      els.viewerImage.addEventListener("click", closeViewer);
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !els.imageViewer.classList.contains("hidden")) {
+          closeViewer();
+        }
+      });
+      els.copyJsonBtn.addEventListener("click", async () => {
+        if (!latestJson) return;
+        copyText(JSON.stringify(safeJsonForDisplay(latestJson), null, 2), "响应 JSON 已复制。");
+      });
+    }
+
+    function isInjectedScriptError(message, source = "") {
+      const text = `${message || ""} ${source || ""}`.toLowerCase();
+      if (/cannot redefine property:\s*ethereum/i.test(String(message || ""))) return true;
+      if (text.includes("ethereum") && text.includes("redefine property")) return true;
+      if (/^(chrome|moz|safari)-extension:\/\//i.test(String(source || ""))) return true;
+      return false;
+    }
+
+    function reportGlobalError(prefix, message, source = "") {
+      if (isInjectedScriptError(message, source)) return;
+      const key = `${prefix}:${message}:${source}`;
+      const now = Date.now();
+      if (key === lastGlobalErrorKey && now - lastGlobalErrorAt < 5000) return;
+      lastGlobalErrorKey = key;
+      lastGlobalErrorAt = now;
+      showMessage("error", `${prefix}：${message}`);
+    }
+
+    window.addEventListener("error", (event) => {
+      const message = event.message || event.error?.message || "未知错误";
+      if (isInjectedScriptError(message, event.filename)) {
+        event.preventDefault();
+        return;
+      }
+      reportGlobalError("页面脚本错误", message, event.filename);
+    });
+
+    window.addEventListener("unhandledrejection", (event) => {
+      const reason = event.reason?.message || String(event.reason || "未知错误");
+      if (isInjectedScriptError(reason, event.reason?.stack)) {
+        event.preventDefault();
+        return;
+      }
+      reportGlobalError("异步请求错误", reason, event.reason?.stack);
+    });
+
+    loadSettings();
+    bindEvents();
+    setTransport(transport);
+    setMode(mode);
+    setQuality(quality);
+    updatePreview();
+    updateAllReferencePreviews();
+    if (location.protocol === "file:") {
+      showMessage("warn", "当前是 file:// 打开方式，浏览器会隔离历史存储。请双击“启动本地代理.bat”，然后用 http://127.0.0.1:8765/ 打开，历史才能稳定恢复。");
+    }
+    loadHistory().catch(() => showMessage("warn", "本地历史读取失败。"));
+  </script>
+</body>
+</html>
